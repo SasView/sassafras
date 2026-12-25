@@ -32,7 +32,7 @@ server**. Nothing leaves your machine except the one-off curve-library
 download for Guess (~290 MB, in the background on first start; `--no-fetch`
 skips it).
 
-* Options: `--port 8765` · `--no-browser` · `-m MODEL` · `-s STRUCTURE_FACTOR` ·
+* Options: `--port N` (default 7277) · `--no-browser` · `-m MODEL` · `-s STRUCTURE_FACTOR` ·
   `--notebook-dir DIR` · `--no-fetch` · `--check` (load, compile, evaluate
   once, print a JSON summary, exit).
 * sasmodels needs a C compiler (Xcode command-line tools on macOS). Each model
@@ -45,8 +45,8 @@ skips it).
 * Drop files on the page, browse, or type a file or folder path (path-loaded
   files can be re-read with ↻ while reduction is still writing them).
 * Any format sasdata reads: canSAS XML, NXcanSAS, ASCII/CSV, IGOR `.abs/.cor`,
-  Anton Paar `.pdh`, … Q is shown in Å⁻¹ (converted if an XML, HDF5 or
-  `.pdh` file is in nm⁻¹; plain text and CSV are read as Å⁻¹ whatever the header says); points
+  Anton Paar `.pdh`, … Q is shown in Å⁻¹ (nm⁻¹ files are converted; plain
+  text and CSV need the unit in the header, e.g. `Q (1/nm)`, or are read as Å⁻¹); points
   with Q ≤ 0, non-finite values or dI ≤ 0 are dropped with a note; 2D data are
   skipped.
 * The **active** dataset (radio) supplies the Q points and resolution (pinhole
@@ -63,8 +63,7 @@ skips it).
   toggle; **PD** opens its polydispersity (the button lights up once the width
   is above 0).
 * Values carry over between models by name; each model remembers its own
-  settings. The last state is restored on the next launch if you use a fixed
-  `--port`, because browsers store it per address.
+  settings. The last state is restored on the next launch.
 * **Match**: **Scale** or **Scale+bg** solve scale (and background) by weighted
   least squares in the χ² window; **bg** sets background from the 3
   highest-Q points (done once automatically for each new dataset).

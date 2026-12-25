@@ -16,14 +16,13 @@ plot type and package versions. It names the dataset but does **not** contain th
 data file as well.
 
 !!! tip
-    Save a parameter file for anything you may want again. The page remembers its last state only for
-    the same address, and the address changes at each start unless you
-    [fix the port](reference.md#keeping-settings-between-sessions).
+    Save a parameter file for anything you may want again. The browser
+    [remembers the last state](reference.md#keeping-settings-between-sessions), but only that one.
 
 ## CSV
 
 The file holds Q, I, dI, model and residuals for the active dataset, with the model and parameters in
-comment lines at the top.
+comment lines at the top. The first line says whether the values come from a fit.
 
 ## IQuana notebook
 

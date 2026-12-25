@@ -6,7 +6,7 @@ interactions. Download
 (right-click, *Save link as*), then start sassafras:
 
 ```bash
-sassafras
+sassafras -m sphere
 ```
 
 A browser tab opens. The page runs on your own computer, and your data stay there.
@@ -14,8 +14,7 @@ A browser tab opens. The page runs on your own computer, and your data stay ther
 ## 1. Load the data
 
 Drop the file on **Drop files here**. The points appear, and the background is set from the three
-highest-Q points. The model should be `sphere`; if another one is shown, choose
-`sphere` under **Form factor**.
+highest-Q points. The model is `sphere`, with its default values.
 
 ## 2. Get the model on scale
 
@@ -44,7 +43,7 @@ polydispersity is missing.
 
 ## 5. Add polydispersity
 
-1. Press **PD** beside `radius` and type `0.1` in its box.
+1. Press **PD** beside `radius` to open its polydispersity.
 2. Tick the **fit** box in the same row, then press **Fit** again.
 
 You should now have:

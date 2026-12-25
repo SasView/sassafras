@@ -43,6 +43,28 @@ def test_page_and_state(base):
     assert state["catalogue"]["form_factors"] and ".xml" in state["extensions"]
 
 
+def test_default_port_is_reused_and_falls_back_when_taken(monkeypatch, capsys):
+    import socket
+    from sassafras import server as srv
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    monkeypatch.setattr(srv, "DEFAULT_PORT", port)
+    first = srv.open_server(None, None)
+    try:
+        assert first.server_address[1] == port
+        second = srv.open_server(None, None)
+        assert second.server_address[1] != port and "in use" in capsys.readouterr().out
+        second.server_close()
+        with pytest.raises(SystemExit, match="Cannot use port"):
+            srv.open_server(None, port)       # a port asked for by name is never swapped
+    finally:
+        first.server_close()
+    again = srv.open_server(None, None)       # same address, hence same browser storage, next time
+    assert again.server_address[1] == port
+    again.server_close()
+
+
 def test_token_required(base):
     status, out = post(base, "/api/evaluate", {}, token="wrong")
     assert status == 403

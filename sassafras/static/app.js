@@ -41,7 +41,9 @@ function sv(tag, attrs = {}, text) {
   if (text !== undefined) e.textContent = text;
   return e;
 }
-function setStatus(text, kind = '') { const s = $('status'); s.textContent = text; s.className = kind; }
+function setStatus(text, kind = '', keep = false) {   // keep: survive the redraw that follows (load messages)
+  const s = $('status'); s.textContent = text; s.className = kind; S.keepStatus = keep;
+}
 
 async function api(path, body, raw = null, headers = {}) {
   let res;
@@ -119,7 +121,7 @@ function suggestBackground(force = false) {
   if (!ds || !c || !finite(ds.bkg_estimate)) return false;
   let done = [];
   try { done = JSON.parse(sessionStorage.getItem(BKG_KEY) || '[]'); } catch { /* no storage */ }
-  const key = `${ds.id}:${ds.source}`;
+  const key = `${TOKEN.slice(0, 8)}:${ds.id}:${ds.source}`;   // the token is new at each launch, the address is not
   if (!force && done.includes(key)) return false;
   S.params.background = roundSig(ds.bkg_estimate, 4);
   ensureInRange(c.p, S.ranges.background, S.params.background);
@@ -155,7 +157,7 @@ function renderDatasets() {
     const rl = el('button', { title: d.reloadable ? 'Re-read file from disk' : 'Uploaded files cannot be re-read; load by path to enable', 'aria-label': 'Reload' }, '↻');
     rl.disabled = !d.reloadable;
     rl.onclick = async () => {
-      try { const out = await api('/api/reload', { id: d.id }); addDatasets([out.dataset], false); setStatus(`Reloaded ${d.label}.`); queueEval(0); }
+      try { const out = await api('/api/reload', { id: d.id }); addDatasets([out.dataset], false); setStatus([`Reloaded ${d.label}.`, ...out.messages].join(' '), out.messages.length ? 'warn' : '', out.messages.length > 0); queueEval(0); }
       catch (e) { setStatus(e.message, 'error'); }
     };
     const rm = el('button', { title: 'Remove', 'aria-label': 'Remove' }, '✕');
@@ -189,7 +191,7 @@ async function uploadFiles(files) {
     } catch (e) { msgs.push(`${f.name}: ${e.message}`); }
   }
   const bk = added && suggestBackground();
-  setStatus(`Loaded ${added} dataset(s).` + (bk ? bkgNote() : '') + (msgs.length ? ' ' + msgs.join(' | ') : ''), msgs.length ? 'warn' : '');
+  setStatus(`Loaded ${added} dataset(s).` + (bk ? bkgNote() : '') + (msgs.length ? ' ' + msgs.join(' | ') : ''), msgs.length ? 'warn' : '', msgs.length > 0);
   queueEval(0);
 }
 
@@ -548,6 +550,7 @@ async function evaluate(serial) {
     render();
     const w = out.warnings || [];
     if (w.length) setStatus(w.join(' | '), 'warn');
+    else if (S.keepStatus) S.keepStatus = false;
     else if (/^(Compiling|Updating)/.test($('status').textContent) || ($('status').className && !/fit/i.test($('status').textContent))) setStatus(`${out.model}: updated.`);
     store();
   } catch (e) {
@@ -951,7 +954,7 @@ function exportCsv() {
   const cur = S.current; if (!cur) return;
   const ds = S.datasets.find(d => d.id === cur.dataset);
   const doc = paramsDoc();
-  let text = `# sassafras model curve (manual parameters, not a fit)\n# model: ${cur.model}\n# params: ${JSON.stringify(doc.params)}\n`;
+  let text = `# sassafras model curve (${doc.fit ? 'parameters from a BUMPS fit, see "fit"' : 'manual parameters, not a fit'})\n# model: ${cur.model}\n# params: ${JSON.stringify(doc.params)}\n`;
   if (Object.keys(doc.pd).length) text += `# polydispersity: ${JSON.stringify(doc.pd)}\n`;
   if (doc.fit) text += `# fit: ${JSON.stringify(doc.fit)}\n`;
   if (ds) {
@@ -984,7 +987,7 @@ function wire() {
       const out = await api('/api/load_path', { path });
       addDatasets(out.added);
       const bk = out.added.length && suggestBackground();
-      setStatus(`Loaded ${out.added.length} dataset(s).` + (bk ? bkgNote() : '') + (out.messages.length ? ' ' + out.messages.join(' | ') : ''), out.messages.length ? 'warn' : '');
+      setStatus(`Loaded ${out.added.length} dataset(s).` + (bk ? bkgNote() : '') + (out.messages.length ? ' ' + out.messages.join(' | ') : ''), out.messages.length ? 'warn' : '', out.messages.length > 0);
       queueEval(0);
     } catch (err) { setStatus(err.message, 'error'); }
   };
@@ -1114,7 +1117,7 @@ async function start() {
     S.model = model; populateModels(); renderComponents();
     await selectModel(model, sf, false, preset);
     if (suggestBackground()) { setStatus(`${fullName()} ready.` + bkgNote()); queueEval(0); }
-    if (st.startup.messages?.length) setStatus(st.startup.messages.join(' | '), 'warn');
+    if (st.startup.messages?.length) setStatus(st.startup.messages.join(' | '), 'warn', true);
   } catch (e) { setStatus(e.message, 'error'); }
 }
 start();

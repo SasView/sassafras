@@ -18,10 +18,13 @@ Sassafras reads what [sasdata](https://github.com/SasView/sasdata) reads: canSAS
 
 For plain text, use the columns **Q, I, dI, dQ** in that order. dI and dQ are optional.
 
-!!! warning "Text files must be in Å⁻¹"
-    nm⁻¹ is converted to Å⁻¹ in XML, HDF5 and `.pdh` files. Plain text and CSV files are
-    **read as Å⁻¹ whatever the header says**. If your file is in nm⁻¹, divide Q (and dQ) by 10
-    first. Otherwise every length will be 10 times too small.
+!!! warning "State the Q unit in text files"
+    Q in nm⁻¹ is converted to Å⁻¹ whenever the file says so. In plain text and CSV files, that means a
+    column header such as `Q (nm^-1)` or `Q (1/nm)`, or a row of units. A message confirms the
+    conversion.
+
+    Without a unit, Q is read as Å⁻¹. If the file is really in nm⁻¹, every length comes out 10 times too
+    small. Sassafras points this out only when Q goes above 2, so add the unit to be safe.
 
 ## What is changed on loading
 

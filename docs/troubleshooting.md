@@ -16,12 +16,16 @@ you started sassafras.
     terminal.
 
 **My last model is not restored**
-:   Start with a [fixed port](reference.md#keeping-settings-between-sessions).
+:   The session used another port, usually because a second sassafras was running. See
+    [Keeping settings](reference.md#keeping-settings-between-sessions).
+
+**"Cannot use port …"**
+:   Another program uses the port given with `--port`. Choose another, or leave the option out.
 
 ## Data
 
 **Fitted sizes are 10 times too small**
-:   A text file in nm⁻¹ was read as Å⁻¹. See [Formats](data.md#formats).
+:   A text file in nm⁻¹ does not state its unit, so it was read as Å⁻¹. See [Formats](data.md#formats).
 
 **χ² shows "—" or "no dI"**
 :   The file has no uncertainties, or no points lie inside the χ² window.
@@ -38,8 +42,7 @@ you started sassafras.
 :   Select an active dataset with dI, and tick at least one parameter.
 
 **The fit ends at once and nothing moves**
-:   A fitted parameter probably starts on a bound. Most often this is a polydispersity width of 0: type
-    0.1 and fit again.
+:   A fitted parameter may start on a bound. Widen its slider range, or move the value, and fit again.
 
 **"… is outside its fit range"**
 :   Widen the slider ends for that parameter.

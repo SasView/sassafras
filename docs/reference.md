@@ -10,7 +10,7 @@ sassafras [files or folders …] [options]
 |---|---|
 | `-m`, `--model NAME` | Form factor to start with |
 | `-s`, `--sq NAME` | Structure factor to start with |
-| `--port N` | Use this port instead of any free one |
+| `--port N` | Use this port (default 7277, or any free one if that is taken) |
 | `--no-browser` | Print the address without opening a browser |
 | `--notebook-dir DIR` | Folder for IQuana notebooks |
 | `--no-fetch` | Do not download the Guess library on start-up |
@@ -25,12 +25,15 @@ sassafras run_1234.xml run_1235.h5 -m core_shell_sphere -s hardsphere
 
 ## Keeping settings between sessions
 
-The browser stores the last model, values, theme and colour separately for each address. The port
-changes at every start, so by default a new session begins afresh. Use a fixed port to pick up where
-you left off:
+The browser remembers the last model, values, theme and colour, and restores them at the next start. Use
+`-m sphere` to start from a model's defaults instead.
+
+The memory belongs to the address, including the port. A second sassafras running at the same time gets
+another port, so it does not share these settings. To keep separate settings, for example for two
+instruments, give each its own port:
 
 ```bash
-sassafras --port 8765
+sassafras --port 8001
 ```
 
 ## Files and folders

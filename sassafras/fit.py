@@ -40,6 +40,10 @@ METHODS = {
     "dream": ("DREAM (MCMC)", "DreamFit", {}),
 }
 MAX_JOBS = 20
+# A PD width at 0 sits on its bound with no slope there: Levenberg-Marquardt can step below it,
+# meet bumps' penalty and stop at the starting point. Start the search from this width instead.
+LM_PD_START = 0.1
+LM_PD_MIN = 1e-3
 
 
 class _Progress(Monitor):
@@ -217,12 +221,23 @@ class FitJob:
         self.thread.start()
         return self
 
+    def _lm_start(self, p):
+        p, (lo, hi) = p.copy(), self.problem.bounds()
+        for k, name in enumerate(self.labels):
+            if name.endswith("_pd") and p[k] < LM_PD_MIN and lo[k] < LM_PD_START < hi[k]:
+                p[k] = LM_PD_START
+        return p
+
     def _run(self):
         self.state = "running"
         _, cls_name, options = METHODS[self.method]
         options = {**options, **(self.request.get("options") or {})}
         fitclass = getattr(fitters, cls_name)
         try:
+            given = np.array(self.problem.getp(), dtype=float)
+            given_nllf, fell_back = float(self.problem.nllf()), False
+            if self.method == "lm":
+                self.problem.setp(self._lm_start(given))
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 driver = fitters.FitDriver(fitclass, problem=self.problem, monitors=[_Progress(self)],
@@ -231,9 +246,14 @@ class FitJob:
                 if x is None:
                     raise RuntimeError("the fitter returned no result")
                 self.problem.setp(x)
+                if not float(self.problem.nllf()) <= given_nllf:
+                    x, fell_back = given, True     # never hand back something worse than the user's own values
+                self.problem.setp(x)
                 try:
                     err = np.asarray(driver.stderr(), dtype=float)
                 except Exception:  # singular covariance etc.
+                    err = np.full(len(x), np.nan)
+                if fell_back:          # the covariance belongs to the rejected point
                     err = np.full(len(x), np.nan)
             chisq = float(self.problem.chisq())
             values = {k: float(v) for k, v in zip(self.labels, x)}

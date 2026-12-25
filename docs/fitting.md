@@ -14,9 +14,8 @@ curve on screen.
 **Cancel** keeps the best point so far. **Undo fit** restores the values from before the fit, which
 are also drawn as a dashed curve.
 
-!!! tip "Give polydispersity a starting value"
-    Type a width such as 0.1 before fitting it. A width of 0 sits on its bound, and
-    Levenberg–Marquardt can then stop at once without improving anything.
+A polydispersity width of 0 is fine as a starting point: Levenberg–Marquardt then starts its search
+from 0.1, because it cannot move away from 0 reliably.
 
 ## Which method
 
