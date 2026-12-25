@@ -1,0 +1,66 @@
+site_name: Sassafras
+site_description: Quick-look SANS/SAXS viewer with live sasmodels overlays, fitting, model guessing and IQuana export
+site_url: https://sasview.github.io/sassafras/
+repo_url: https://github.com/SasView/sassafras
+repo_name: SasView/sassafras
+edit_uri: edit/dev/docs/
+
+theme:
+  name: material
+  logo: assets/favicon.png
+  favicon: assets/favicon.png
+  font: false
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.footer
+    - content.code.copy
+  palette:
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+extra_css:
+  - stylesheets/extra.css
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: installation.md
+      - Quickstart: quickstart.md
+  - User guide:
+      - Data: data.md
+      - Models and parameters: models.md
+      - Fitting: fitting.md
+      - Several datasets (Multi): multi.md
+      - Guess: guess.md
+      - Saving and exporting: export.md
+  - Reference:
+      - Command line and files: reference.md
+      - Troubleshooting: troubleshooting.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.highlight
+
+validation:
+  links:
+    anchors: warn

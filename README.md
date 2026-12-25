@@ -15,6 +15,9 @@ Sassafras runs locally as a browser GUI (no external JavaScript) and is part of
 the [SasView](https://www.sasview.org) ecosystem, alongside sasmodels, sasdata
 and [IQuana](https://github.com/SasView/IQuana).
 
+**[Documentation](https://sasview.github.io/sassafras/)**: installation, a five-minute quickstart, the
+user guide and troubleshooting. This page is the short version.
+
 ## Install and run
 
 ```bash
@@ -42,7 +45,8 @@ skips it).
 * Drop files on the page, browse, or type a file or folder path (path-loaded
   files can be re-read with ↻ while reduction is still writing them).
 * Any format sasdata reads: canSAS XML, NXcanSAS, ASCII/CSV, IGOR `.abs/.cor`,
-  Anton Paar `.pdh`, … Q is shown in Å⁻¹ (nm⁻¹ files are converted); points
+  Anton Paar `.pdh`, … Q is shown in Å⁻¹ (converted if an XML, HDF5 or
+  `.pdh` file is in nm⁻¹; plain text and CSV are read as Å⁻¹ whatever the header says); points
   with Q ≤ 0, non-finite values or dI ≤ 0 are dropped with a note; 2D data are
   skipped.
 * The **active** dataset (radio) supplies the Q points and resolution (pinhole
@@ -59,7 +63,8 @@ skips it).
   toggle; **PD** opens its polydispersity (the button lights up once the width
   is above 0).
 * Values carry over between models by name; each model remembers its own
-  settings, and the last state is restored on the next launch.
+  settings. The last state is restored on the next launch if you use a fixed
+  `--port`, because browsers store it per address.
 * **Match**: **Scale** or **Scale+bg** solve scale (and background) by weighted
   least squares in the χ² window; **bg** sets background from the 3
   highest-Q points (done once automatically for each new dataset).

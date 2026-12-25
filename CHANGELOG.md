@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- User documentation at [sasview.github.io/sassafras](https://sasview.github.io/sassafras/), built from
+  `docs/` with MkDocs.
+- README corrected: plain-text files are always read as Å⁻¹, and the last state is only restored with a
+  fixed `--port`.
+
 ## 0.7.0
 
 - `pip install sassafras` includes fitting (bumps) and IQuana notebooks (IQuana, JupyterLab); the

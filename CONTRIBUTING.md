@@ -40,6 +40,18 @@ s.evaluate({"model": "sphere", "structure_factor": "hardsphere",
             "params": {"radius": 60, "volfraction": 0.2}, "dataset": ds[0].id})["chisq"]
 ```
 
+## Documentation
+
+The user documentation is in `docs/` (Markdown, MkDocs Material, as for IQuana). Preview it with:
+
+```bash
+pip install -e ".[docs]"
+mkdocs serve
+```
+
+Pull requests check that it builds without broken links; merging into `main` publishes it. When a
+change affects what users see, update the matching page in the same pull request.
+
 ## Releasing (maintainers)
 
 1. On `dev`: update `CHANGELOG.md` and the version in `pyproject.toml`, `sassafras/__init__.py`
