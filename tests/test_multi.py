@@ -1,5 +1,9 @@
 """Multi: expression checks, joint BUMPS fit and the IQuana MultiFitter export."""
 import importlib.util
+import json
+import shutil
+import subprocess
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -108,3 +112,39 @@ def test_multifitter_notebook_runs_and_matches(contrast, tmp_path, monkeypatch):
     report = str(g["fit"].get_fit_report())
     assert g["result"] is not None and "radius" in report and "derived" in report
     assert (tmp_path / "multi_sphere_h2o_d2o_mix_results").is_dir()
+
+
+# Both readers of Multi expressions, multi.py (fit, notebook) and multi.js (preview), against one table.
+EXPRESSIONS = json.loads(Path(__file__).with_name("expressions.json").read_text())["cases"]
+VALUES = {"own": {"x": 3}, "a": {"x": 5, "y": 0.5}}
+
+
+@pytest.mark.parametrize("text, expected", EXPRESSIONS)
+def test_python_reads_the_expression_table(text, expected):
+    known = {k: set(v) for k, v in VALUES.items()}
+    if expected is None:
+        with pytest.raises(UserError):
+            multi.parse(text, "own", known)
+        return
+    tree, _ = multi.parse(text, "own", known)
+    assert multi.interpret(tree, lambda a, n: VALUES[a][n]) == pytest.approx(expected)
+    again, _ = multi.parse(multi.canonical(text, "own", known), "own", known)     # what the notebook gets
+    assert multi.interpret(again, lambda a, n: VALUES[a][n]) == pytest.approx(expected)
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_javascript_reads_the_expression_table():
+    source = (Path(multi.__file__).with_name("static") / "multi.js").read_text("utf-8")
+    parser = source[source.index("function tokenize("):source.index("function liveExprs(")]
+    script = parser + f"""
+const values = {json.dumps(VALUES)};
+const out = {json.dumps([c[0] for c in EXPRESSIONS])}.map(text => {{
+  try {{ return evalExpr(parseExpr(text), 'own', (a, n) => values[a][n]); }} catch {{ return null; }}
+}});
+console.log(JSON.stringify(out));"""
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+    got = json.loads(run.stdout)
+    wrong = [(t, want, g) for (t, want), g in zip(EXPRESSIONS, got)
+             if (g is None) != (want is None) or (want is not None and g != pytest.approx(want))]
+    assert not wrong

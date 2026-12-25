@@ -33,7 +33,7 @@ panel:
 ```
 
 You can use numbers, `dataset.parameter`, `+ - * /`, brackets and whole-number powers (`^` or `**`). A
-name without a dataset means the dataset you are editing. Put brackets around a negated power, as in
+name without a dataset means the dataset you are editing. As in Python, `-x^2` means
 `-(x^2)`.
 
 ## Tips

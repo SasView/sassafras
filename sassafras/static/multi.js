@@ -105,18 +105,18 @@ function tokenize(text) {
   while (i < text.length) {
     re.lastIndex = i; m = re.exec(text);
     if (!m || m[0].length === 0) throw new Error(`cannot read "${text.slice(i)}"`);
-    out.push(m[1] !== undefined ? { t: 'num', v: Number(m[1]) } : m[2] !== undefined ? { t: 'ref', v: m[2] } : { t: 'op', v: m[3] === '**' ? '^' : m[3] });
+    out.push(m[1] !== undefined ? { t: 'num', v: Number(m[1]), int: /^\d+$/.test(m[1]) } : m[2] !== undefined ? { t: 'ref', v: m[2] } : { t: 'op', v: m[3] === '**' ? '^' : m[3] });
     i = re.lastIndex;
   }
   return out;
 }
-function parseExpr(text) {    // → AST; same grammar as sassafras/multi.py
+function parseExpr(text) {    // → AST; same grammar as sassafras/multi.py (tests/expressions.json checks both)
   const tk = tokenize(text); let k = 0;
   const peek = () => tk[k], take = v => { if (tk[k]?.v === v) { k++; return true; } return false; };
   const atom = () => {
     const t = tk[k++];
     if (!t) throw new Error('unexpected end');
-    if (t.t === 'num') return { n: t.v };
+    if (t.t === 'num') return { n: t.v, int: t.int };
     if (t.t === 'ref') return { r: t.v };
     if (t.v === '(') { const e = sum(); if (!take(')')) throw new Error('missing )'); return e; }
     throw new Error(`unexpected "${t.v}"`);
@@ -127,8 +127,7 @@ function parseExpr(text) {    // → AST; same grammar as sassafras/multi.py
     const b = atom();
     if (take('^')) {
       const e = unary();
-      const ev = e.n ?? (e.neg && e.neg.n !== undefined ? -e.neg.n : NaN);
-      if (!Number.isInteger(ev)) throw new Error('only integer powers are allowed');
+      if (!(e.neg || e).int) throw new Error('only integer powers are allowed');
       return { op: '^', a: b, b: e };
     }
     return b;

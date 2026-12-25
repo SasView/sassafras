@@ -153,27 +153,36 @@ class Dataset:
         """A sasmodels-compatible Data1D carrying this dataset's resolution."""
         from sasmodels.data import Data1D
         data = Data1D(x=self.q, y=self.i, dx=self.dq, dy=self.di)
+        self.check_resolution()
         if self.dxl is not None or self.dxw is not None:
-            # sasmodels reads both slit attributes once either is set; None means zero.
-            data.dxl, data.dxw = self.dxl, self.dxw
+            # sasmodels reads both slit attributes once either is set. A missing one is zero, given as
+            # zeros because sasmodels 1.0.7 silently skips the smearing when one of them is None.
+            data.dxl, data.dxw = (np.zeros_like(self.q) if d is None else d for d in (self.dxl, self.dxw))
         data.filename = self.label
         return data
+
+    @property
+    def resolution(self) -> str:
+        """What sasmodels applies: pinhole dQ if there is any, else the slit."""
+        if self.dq is not None:
+            return "pinhole dQ"
+        return "none" if self.dxl is None and self.dxw is None else "slit"
+
+    def check_resolution(self):
+        if self.resolution == "slit" and self.dxl is None:
+            raise UserError(f"{self.label} has a slit width but no slit length, which sasmodels cannot smear. "
+                            "Check the file: the length is the large, unfocused direction (dQl).")
 
     def background_estimate(self, n: int = 3) -> float:
         """Initial background guess: mean I of the n highest-Q points."""
         return float(np.mean(self.i[-min(n, self.i.size):]))
 
     def summary(self) -> dict:
-        resolution = "none"
-        if self.dxl is not None:
-            resolution = "slit"
-        elif self.dq is not None:
-            resolution = "pinhole dQ"
         return {
             "id": self.id, "label": self.label, "source": self.source,
             "reloadable": not self.source.startswith("upload:"),
             "n": int(self.q.size), "qmin": float(self.q.min()), "qmax": float(self.q.max()),
-            "has_di": self.di is not None, "resolution": resolution,
+            "has_di": self.di is not None, "resolution": self.resolution,
             "q_unit_in_file": self.q_unit_in_file, "i_unit": self.i_unit,
             "notes": self.notes,
             "bkg_estimate": self.background_estimate(),

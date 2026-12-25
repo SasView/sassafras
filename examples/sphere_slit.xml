@@ -1,0 +1,432 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<SASroot xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="urn:cansas1d:1.1" xsi:schemaLocation="urn:cansas1d:1.1 http://www.cansas.org/formats/1.1/cansas1d.xsd" version="1.1">
+  <SASentry>
+    <Title>simulated slit-smeared spheres</Title>
+    <Run/>
+    <SASdata>
+      <Idata>
+        <Q unit="1/A">3.000000e-05</Q>
+        <I unit="1/cm">2.143693e+04</I>
+        <Idev unit="1/cm">6.559544e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">3.243542e-05</Q>
+        <I unit="1/cm">2.173736e+04</I>
+        <Idev unit="1/cm">6.555770e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">3.506855e-05</Q>
+        <I unit="1/cm">2.292717e+04</I>
+        <Idev unit="1/cm">6.551362e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">3.791545e-05</Q>
+        <I unit="1/cm">2.225153e+04</I>
+        <Idev unit="1/cm">6.546212e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">4.099345e-05</Q>
+        <I unit="1/cm">2.072648e+04</I>
+        <Idev unit="1/cm">6.540197e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">4.432133e-05</Q>
+        <I unit="1/cm">2.177317e+04</I>
+        <Idev unit="1/cm">6.533172e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">4.791937e-05</Q>
+        <I unit="1/cm">2.134242e+04</I>
+        <Idev unit="1/cm">6.524969e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">5.180950e-05</Q>
+        <I unit="1/cm">2.181415e+04</I>
+        <Idev unit="1/cm">6.515392e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">5.601543e-05</Q>
+        <I unit="1/cm">2.063405e+04</I>
+        <Idev unit="1/cm">6.504214e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">6.056281e-05</Q>
+        <I unit="1/cm">2.179350e+04</I>
+        <Idev unit="1/cm">6.491169e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">6.547934e-05</Q>
+        <I unit="1/cm">2.173827e+04</I>
+        <Idev unit="1/cm">6.475951e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">7.079500e-05</Q>
+        <I unit="1/cm">2.254425e+04</I>
+        <Idev unit="1/cm">6.458204e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">7.654220e-05</Q>
+        <I unit="1/cm">2.166156e+04</I>
+        <Idev unit="1/cm">6.437515e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">8.275595e-05</Q>
+        <I unit="1/cm">2.170479e+04</I>
+        <Idev unit="1/cm">6.413407e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">8.947414e-05</Q>
+        <I unit="1/cm">2.033037e+04</I>
+        <Idev unit="1/cm">6.385331e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">9.673772e-05</Q>
+        <I unit="1/cm">2.260592e+04</I>
+        <Idev unit="1/cm">6.352653e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.045910e-04</Q>
+        <I unit="1/cm">1.983850e+04</I>
+        <Idev unit="1/cm">6.314648e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.130817e-04</Q>
+        <I unit="1/cm">2.159183e+04</I>
+        <Idev unit="1/cm">6.270483e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.222618e-04</Q>
+        <I unit="1/cm">2.052487e+04</I>
+        <Idev unit="1/cm">6.219213e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.321871e-04</Q>
+        <I unit="1/cm">1.998942e+04</I>
+        <Idev unit="1/cm">6.159763e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.429181e-04</Q>
+        <I unit="1/cm">1.990267e+04</I>
+        <Idev unit="1/cm">6.090922e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.545203e-04</Q>
+        <I unit="1/cm">1.963314e+04</I>
+        <Idev unit="1/cm">6.011334e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.670644e-04</Q>
+        <I unit="1/cm">1.995603e+04</I>
+        <Idev unit="1/cm">5.919493e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.806268e-04</Q>
+        <I unit="1/cm">1.931449e+04</I>
+        <Idev unit="1/cm">5.813743e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.952903e-04</Q>
+        <I unit="1/cm">1.981756e+04</I>
+        <Idev unit="1/cm">5.692291e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">2.111441e-04</Q>
+        <I unit="1/cm">1.749406e+04</I>
+        <Idev unit="1/cm">5.553225e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">2.282849e-04</Q>
+        <I unit="1/cm">1.797951e+04</I>
+        <Idev unit="1/cm">5.394551e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">2.468172e-04</Q>
+        <I unit="1/cm">1.691504e+04</I>
+        <Idev unit="1/cm">5.214255e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">2.668540e-04</Q>
+        <I unit="1/cm">1.708937e+04</I>
+        <Idev unit="1/cm">5.010388e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">2.885175e-04</Q>
+        <I unit="1/cm">1.492395e+04</I>
+        <Idev unit="1/cm">4.781189e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">3.119395e-04</Q>
+        <I unit="1/cm">1.492797e+04</I>
+        <Idev unit="1/cm">4.525250e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">3.372630e-04</Q>
+        <I unit="1/cm">1.422758e+04</I>
+        <Idev unit="1/cm">4.241729e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">3.646423e-04</Q>
+        <I unit="1/cm">1.251797e+04</I>
+        <Idev unit="1/cm">3.930614e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">3.942442e-04</Q>
+        <I unit="1/cm">1.233010e+04</I>
+        <Idev unit="1/cm">3.593031e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">4.262492e-04</Q>
+        <I unit="1/cm">1.082907e+04</I>
+        <Idev unit="1/cm">3.231595e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">4.608525e-04</Q>
+        <I unit="1/cm">9.788866e+03</I>
+        <Idev unit="1/cm">2.850751e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">4.982648e-04</Q>
+        <I unit="1/cm">8.425267e+03</I>
+        <Idev unit="1/cm">2.457076e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">5.387143e-04</Q>
+        <I unit="1/cm">6.662374e+03</I>
+        <Idev unit="1/cm">2.059451e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">5.824476e-04</Q>
+        <I unit="1/cm">5.429485e+03</I>
+        <Idev unit="1/cm">1.668991e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">6.297311e-04</Q>
+        <I unit="1/cm">4.301650e+03</I>
+        <Idev unit="1/cm">1.298617e+02</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">6.808532e-04</Q>
+        <I unit="1/cm">3.278397e+03</I>
+        <Idev unit="1/cm">9.621302e+01</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">7.361253e-04</Q>
+        <I unit="1/cm">2.298991e+03</I>
+        <Idev unit="1/cm">6.727232e+01</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">7.958845e-04</Q>
+        <I unit="1/cm">1.437906e+03</I>
+        <Idev unit="1/cm">4.409600e+01</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">8.604950e-04</Q>
+        <I unit="1/cm">8.910968e+02</I>
+        <Idev unit="1/cm">2.724927e+01</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">9.303507e-04</Q>
+        <I unit="1/cm">5.395713e+02</I>
+        <Idev unit="1/cm">1.660456e+01</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.005877e-03</Q>
+        <I unit="1/cm">3.676605e+02</I>
+        <Idev unit="1/cm">1.124694e+01</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.087535e-03</Q>
+        <I unit="1/cm">3.161911e+02</I>
+        <Idev unit="1/cm">9.574070e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.175822e-03</Q>
+        <I unit="1/cm">3.194220e+02</I>
+        <Idev unit="1/cm">9.640784e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.271276e-03</Q>
+        <I unit="1/cm">3.426478e+02</I>
+        <Idev unit="1/cm">9.700493e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.374479e-03</Q>
+        <I unit="1/cm">2.867137e+02</I>
+        <Idev unit="1/cm">8.754410e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.486061e-03</Q>
+        <I unit="1/cm">2.245511e+02</I>
+        <Idev unit="1/cm">6.815569e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.606700e-03</Q>
+        <I unit="1/cm">1.567008e+02</I>
+        <Idev unit="1/cm">4.656958e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.737133e-03</Q>
+        <I unit="1/cm">1.002706e+02</I>
+        <Idev unit="1/cm">3.117246e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">1.878155e-03</Q>
+        <I unit="1/cm">7.969777e+01</I>
+        <Idev unit="1/cm">2.437893e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">2.030625e-03</Q>
+        <I unit="1/cm">7.258207e+01</I>
+        <Idev unit="1/cm">2.196584e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">2.195473e-03</Q>
+        <I unit="1/cm">6.351914e+01</I>
+        <Idev unit="1/cm">1.881869e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">2.373703e-03</Q>
+        <I unit="1/cm">4.499089e+01</I>
+        <Idev unit="1/cm">1.426027e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">2.566402e-03</Q>
+        <I unit="1/cm">3.630421e+01</I>
+        <Idev unit="1/cm">1.065296e+00</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">2.774744e-03</Q>
+        <I unit="1/cm">2.803855e+01</I>
+        <Idev unit="1/cm">8.703594e-01</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+      <Idata>
+        <Q unit="1/A">3.000000e-03</Q>
+        <I unit="1/cm">2.331682e+01</I>
+        <Idev unit="1/cm">7.158661e-01</Idev>
+        <dQw unit="1/A">0</dQw>
+        <dQl unit="1/A">0.05</dQl>
+      </Idata>
+    </SASdata>
+    <SASsample><ID>simulated</ID></SASsample>
+    <SASinstrument><name>simulated</name><SASsource><radiation>neutron</radiation></SASsource><SAScollimation/><SASdetector><name>simulated</name></SASdetector></SASinstrument>
+    <SASnote/>
+  </SASentry>
+</SASroot>

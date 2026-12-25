@@ -129,7 +129,8 @@ def _entry(session: Session, *, model, sf, desc, ds, params, pd, free, window, t
                      + (f" Original: `{ds.source}`." if src is not None else ""))
 
     # ------------------------------------------------------------ resolution
-    if ds.dxl is not None:
+    ds.check_resolution()
+    if ds.resolution == "slit":
         if use_original:
             res_line = f"{target}.set_resolution('data')   # slit smearing from the file"
         else:

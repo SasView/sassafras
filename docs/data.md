@@ -34,7 +34,10 @@ the dataset to see its notes.
 | If the file has no… | Then |
 |---|---|
 | dI | No χ², residuals or fit. **Match** still works, with relative weights. |
-| dQ or slit columns | The model is not smeared. The dataset is labelled *no resolution*. |
+| dQ or slit size | The model is not smeared. The dataset is labelled *no resolution*. |
+
+Pinhole resolution (dQ) and slit smearing (slit length, with or without a width, as in
+USANS and USAXS) are applied to the model as in SasView. The label under each dataset shows which one is in use.
 
 ## Active and ticked datasets
 

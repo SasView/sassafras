@@ -63,6 +63,8 @@ def parse(expr: str, own: str, known: dict[str, set[str]]) -> tuple[ast.AST, lis
         if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow)):
             if isinstance(n.op, ast.Pow):
                 e = n.right
+                if isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.UAdd):
+                    e = n.right = e.operand          # x^+2 is x^2
                 neg = isinstance(e, ast.UnaryOp) and isinstance(e.op, ast.USub)
                 e = e.operand if neg else e
                 if not (isinstance(e, ast.Constant) and isinstance(e.value, int) and not isinstance(e.value, bool)):

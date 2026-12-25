@@ -12,6 +12,10 @@
 - **Fixed: the last state was not restored on the next launch**, because the port, and so the browser's
   storage, changed every time. The default port is now 7277, or any free one if it is taken.
 - **Fixed: data without dI could not be used with a model** ("'NoneType' object is not subscriptable").
+- **Fixed: slit-smeared data with a zero slit width** (USANS, USAXS) could not be used with a model (#4, thanks to
+  @rozyczko). New example: `examples/sphere_slit.xml`.
+- **Fixed: Multi showed `-x^2` as `(-x)^2`** while the fit used `-(x^2)` (#5, thanks to @rozyczko). Both
+  expression readers are now tested against one table.
 - **Fixed: messages about a loaded file** (skipped, converted, …) disappeared as soon as the plot redrew.
 - **Fixed: the CSV export said "not a fit" after a fit.**
 

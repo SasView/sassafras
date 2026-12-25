@@ -15,7 +15,8 @@ python -m pytest -q
 
 The tests (Linux and macOS, Python 3.10–3.13) build a tiny synthetic curve library and never
 download the real one. `examples/` has measured flexible elliptical cylinder SANS data (metadata
-removed), synthetic sphere × hard-sphere data (canSAS XML, NXcanSAS) and a SAXS set in nm⁻¹.
+removed), synthetic sphere × hard-sphere data (canSAS XML, NXcanSAS), a SAXS set in nm⁻¹ and
+simulated slit-smeared (USANS-like) spheres.
 
 ## Layout
 
