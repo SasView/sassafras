@@ -50,6 +50,7 @@ nav:
   - Reference:
       - Command line and files: reference.md
       - Troubleshooting: troubleshooting.md
+      - Cite this software: citing.md
 
 markdown_extensions:
   - admonition
