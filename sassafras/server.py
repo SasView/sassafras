@@ -21,6 +21,7 @@ from . import guess as guessing
 STATIC = Path(__file__).with_name("static")
 STATIC_TYPES = {".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
                 ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon"}
+DEFAULT_PORT = 7277      # fixed, because browsers keep the saved state per address (port included)
 MAX_JSON = 256 * 1024
 MAX_UPLOAD = 512 * 1024 * 1024
 CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
@@ -161,15 +162,35 @@ def make_handler(session: Session, token: str, startup: dict, notebook_dir: str 
     return Handler
 
 
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    # On Windows this option would let two servers share one port.
+    allow_reuse_address = os.name != "nt"
+
+
+def open_server(handler, port: int | None) -> Server:
+    """Listen on ``port`` (0: any free one). None: the default port, or any free one if it is taken."""
+    try:
+        return Server(("127.0.0.1", DEFAULT_PORT if port is None else port), handler)
+    except (OSError, OverflowError) as exc:
+        if port is not None:
+            raise SystemExit(f"Cannot use port {port}: {exc}") from None
+    server = Server(("127.0.0.1", 0), handler)
+    print(f"Port {DEFAULT_PORT} is in use (another sassafras?), so this session uses port "
+          f"{server.server_address[1]} and does not share its saved settings.")
+    return server
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="sassafras",
-        description="Rapid SANS/SAXS data viewer with live sasmodels overlays (chi-by-eye).")
+        description="Quick-look 1D SANS/SAXS viewer with live sasmodels overlays, BUMPS fitting and IQuana export.")
     parser.add_argument("files", nargs="*", help="data files or folders to load at start-up")
     parser.add_argument("-m", "--model", default=None,
                         help="initial form factor (default: last used in this browser, else sphere)")
     parser.add_argument("-s", "--sq", default="", help="initial structure factor, e.g. hardsphere")
-    parser.add_argument("--port", type=int, default=0, help="local port (default: any free port)")
+    parser.add_argument("--port", type=int, default=None,
+                        help=f"local port (default: {DEFAULT_PORT}, or any free port if it is taken; 0: any free port)")
     parser.add_argument("--no-browser", action="store_true", help="print the URL without opening a browser")
     parser.add_argument("--notebook-dir", default=None,
                         help="folder for exported IQuana notebooks (default: ~/sassafras_notebooks)")
@@ -189,7 +210,7 @@ def main(argv=None):
     try:
         session = Session()
     except ImportError as exc:
-        raise SystemExit(f"Missing dependency: {exc}\nInstall with: pip install sasmodels sasdata numpy")
+        raise SystemExit(f"Missing dependency: {exc}\nInstall with: pip install sassafras")
 
     messages = []
     for f in args.files:
@@ -222,8 +243,7 @@ def main(argv=None):
 
     token = secrets.token_hex(24)
     handler = make_handler(session, token, startup, args.notebook_dir, args.library, args.library_sq)
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
-    server.daemon_threads = True
+    server = open_server(handler, args.port)
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"\nsassafras is running at {url}")
     guesser = handler.guesser

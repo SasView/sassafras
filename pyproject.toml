@@ -36,6 +36,7 @@ dependencies = [
 [project.optional-dependencies]
 library = ["pyarrow"]       # only to build the curve-library index
 test = ["pytest"]
+docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5"]
 # everything is installed by default since 0.7; these stay so older install commands still work
 fit = []
 notebook = []
@@ -44,6 +45,7 @@ all = []
 
 [project.urls]
 Homepage = "https://github.com/SasView/sassafras"
+Documentation = "https://sasview.github.io/sassafras/"
 Source = "https://github.com/SasView/sassafras"
 Issues = "https://github.com/SasView/sassafras/issues"
 Changelog = "https://github.com/SasView/sassafras/blob/main/CHANGELOG.md"

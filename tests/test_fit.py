@@ -82,3 +82,55 @@ def test_bad_requests_are_reported(setup):
         fits.start(base_request(ds, free={"radius": [100, 500]}))   # start value outside range
     with pytest.raises(UserError):
         fits.start(base_request(ds, dataset=None))
+
+
+def _core_shell_series(session, pd):
+    """Three simulated contrasts of a core-shell sphere, and a joint fit that frees the PD width."""
+    q, rng = np.geomspace(4e-3, 0.4, 90), np.random.default_rng(1)
+    truth = {"scale": 0.01, "radius": 45, "thickness": 18, "sld_core": 1.0, "sld_shell": 4.0}
+    start = {"scale": 0.01, "radius": 60, "thickness": 10, "sld_core": 1.5, "sld_shell": 3.5}
+    members = []
+    for alias, solvent, bkg in (("h2o", -0.56, 0.08), ("cm50", 2.9, 0.045), ("d2o", 6.35, 0.01)):
+        clean = np.array(session.evaluate({
+            "model": "core_shell_sphere", "params": {**truth, "sld_solvent": solvent, "background": bkg},
+            "pd": {"radius": {"width": 0.1, "type": "gaussian"}},
+            "grid": {"qmin": q[0], "qmax": q[-1], "n": q.size}})["theory"])
+        di = 0.02 * clean + 0.002
+        ds = session._add_records([dict(label=alias, source=f"upload:{alias}", q=q,
+                                        i=clean + di * rng.standard_normal(q.size), di=di, dq=None)])[0]
+        members.append({"id": ds.id, "alias": alias, "window": [None, None],
+                        "params": {**start, "sld_solvent": solvent, "background": bkg},
+                        "pd": {"radius": {"width": pd, "type": "gaussian"}},
+                        "free": {"scale": [1e-3, 1e3], "radius": [6, 600], "thickness": [1, 100], "sld_core": [-2, 8],
+                                 "sld_shell": [-1, 8], "background": [0, 0.2], "radius_pd": [0, 1]}})
+    return {"model": "core_shell_sphere", "method": "lm", "members": members,
+            "shared": ["scale", "radius", "radius_pd", "thickness", "thickness_pd", "sld_core", "sld_shell"]}
+
+
+def test_lm_does_not_stall_on_zero_polydispersity():
+    session = Session()
+    fits = FitManager(session)
+    st = fits.start(_core_shell_series(session, pd=0.0))
+    res = wait(fits.get(st["id"]))["result"]
+    assert res["chisq_reduced"] < 1.5
+    assert res["values"]["radius_pd"] == pytest.approx(0.1, abs=0.02)
+
+
+def test_lm_with_zero_polydispersity_still_finds_a_monodisperse_sample(setup):
+    session, fits, ds = setup        # simulated without polydispersity
+    req = base_request(ds)
+    req["free"]["radius_pd"] = [0, 1]
+    res = wait(fits.get(fits.start(req)["id"]))["result"]
+    assert res["values"]["radius_pd"] < 0.02
+    assert res["values"]["radius"] == pytest.approx(TRUTH["radius"], rel=0.01)
+    assert res["chisq_reduced"] < 2
+
+
+def test_fit_never_returns_something_worse_than_the_start(setup, monkeypatch):
+    from bumps import fitters
+    session, fits, ds = setup
+    monkeypatch.setattr(fitters.FitDriver, "fit", lambda self: (np.array(self.problem.getp()) * 1.5, 0.0))
+    req = base_request(ds, params={**TRUTH, "sld": 1, "sld_solvent": 6})
+    res = wait(fits.get(fits.start(req)["id"]))["result"]
+    assert res["values"] == pytest.approx(TRUTH)
+    assert all(e is None for e in res["stderr"].values())

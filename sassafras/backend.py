@@ -5,15 +5,15 @@ used and tested directly from Python:
 
     >>> from sassafras.backend import Session
     >>> s = Session()
-    >>> ds = s.load_path("sample.xml")
-    >>> out = s.evaluate({"model": "sphere", "params": {"radius": 60}})
+    >>> added, _ = s.load_path("sample.xml")
+    >>> out = s.evaluate({"model": "sphere", "params": {"radius": 60}, "dataset": added[0].id})
 
 Model curves come from sasmodels' ``DirectModel`` (the same calculator that
 SasView and the sasmodels BUMPS wrapper use), so the instrument resolution
 carried by a data file (pinhole dQ or slit dxl/dxw) is applied when a dataset
 is active. Without data the model is evaluated on a plain log-spaced Q grid.
-No optimiser is used anywhere: the only "fitting" is a closed-form weighted
-linear solve for scale and background, triggered explicitly by the user.
+This module handles data loading, direct evaluation, and closed-form weighted
+linear scale/background matching; nonlinear BUMPS fitting lives in ``fit.py``.
 """
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ import re
 import tempfile
 import threading
 import time
+import unicodedata
 import warnings
 from collections import OrderedDict
 from dataclasses import dataclass, field
@@ -85,6 +86,47 @@ def q_factor_to_inv_angstrom(unit: str | None) -> float:
     return 1.0
 
 
+# sasdata labels every plain-text file 1/Å without reading its header, so the header is read here.
+TEXT_LOADERS = ("ASCII", "CSV")
+TEXT_Q_HINT = 2.0      # 1/Å: a text file without a Q unit that goes beyond this may be in 1/nm
+_POWER = r"\s*(?:\^|\*\*)?\s*[{(]?\s*-\s*1"
+
+
+def _inverse(name: str) -> str:
+    """Regex for 1/name, name^-1, inv_name and similar spellings (lower-case)."""
+    return rf"(?:1\s*/\s*{name}(?![a-z])|{name}{_POWER}|inv(?:erse)?[\s_]*{name}(?![a-z]))"
+
+
+_Q_UNITS = {"1/nm": _inverse("(?:nm|nanomet(?:er|re)s?)"),
+            "1/A": _inverse("(?:a|\u00e5|ang|angstr[o\u00f6]ms?)")}
+_Q_NAME = (r"(?<![a-z0-9])(?:q|scattering vector|momentum transfer)"
+           r"(?:[\s_-]?(?:values?|vector|vec|mod|abs))?[\s_:=,;/|\[({<\"']*")
+_Q_UNIT_RE = {u: re.compile(rf"{_Q_NAME}{p}|^[\s#%;!\[({{<\"']*{p}") for u, p in _Q_UNITS.items()}
+
+
+def text_q_unit(path: Path) -> str | None:
+    """Q unit stated in the header of a plain-text file: "1/nm", "1/A" or None. The unit must
+    follow Q's name or start a line (a row of units); the line nearest the data decides."""
+    header, run = [], 0
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            try:
+                numbers = [float(t) for t in re.split(r"[\s,;]+", line.strip()) if t]
+            except ValueError:
+                header.append(line)
+                run = 0
+                continue
+            run += len(numbers) >= 2
+            if run >= 5:          # sasdata's rule for where the data start
+                break
+    for line in reversed(header):
+        text = unicodedata.normalize("NFKC", line).replace("\u2212", "-").lower()
+        for unit, pattern in _Q_UNIT_RE.items():
+            if pattern.search(text):
+                return unit
+    return None
+
+
 # --------------------------------------------------------------------------
 # Datasets
 # --------------------------------------------------------------------------
@@ -111,28 +153,36 @@ class Dataset:
         """A sasmodels-compatible Data1D carrying this dataset's resolution."""
         from sasmodels.data import Data1D
         data = Data1D(x=self.q, y=self.i, dx=self.dq, dy=self.di)
-        if self.dxl is not None:
-            data.dxl = self.dxl
-        if self.dxw is not None:
-            data.dxw = self.dxw
+        self.check_resolution()
+        if self.dxl is not None or self.dxw is not None:
+            # sasmodels reads both slit attributes once either is set. A missing one is zero, given as
+            # zeros because sasmodels 1.0.7 silently skips the smearing when one of them is None.
+            data.dxl, data.dxw = (np.zeros_like(self.q) if d is None else d for d in (self.dxl, self.dxw))
         data.filename = self.label
         return data
+
+    @property
+    def resolution(self) -> str:
+        """What sasmodels applies: pinhole dQ if there is any, else the slit."""
+        if self.dq is not None:
+            return "pinhole dQ"
+        return "none" if self.dxl is None and self.dxw is None else "slit"
+
+    def check_resolution(self):
+        if self.resolution == "slit" and self.dxl is None:
+            raise UserError(f"{self.label} has a slit width but no slit length, which sasmodels cannot smear. "
+                            "Check the file: the length is the large, unfocused direction (dQl).")
 
     def background_estimate(self, n: int = 3) -> float:
         """Initial background guess: mean I of the n highest-Q points."""
         return float(np.mean(self.i[-min(n, self.i.size):]))
 
     def summary(self) -> dict:
-        resolution = "none"
-        if self.dxl is not None:
-            resolution = "slit"
-        elif self.dq is not None:
-            resolution = "pinhole dQ"
         return {
             "id": self.id, "label": self.label, "source": self.source,
             "reloadable": not self.source.startswith("upload:"),
             "n": int(self.q.size), "qmin": float(self.q.min()), "qmax": float(self.q.max()),
-            "has_di": self.di is not None, "resolution": resolution,
+            "has_di": self.di is not None, "resolution": self.resolution,
             "q_unit_in_file": self.q_unit_in_file, "i_unit": self.i_unit,
             "notes": self.notes,
             "bkg_estimate": self.background_estimate(),
@@ -217,7 +267,20 @@ def load_file(path: str, label: str | None = None) -> tuple[list[dict], list[str
         items = [items]
     if not items:
         raise UserError(f"sasdata found no data in {p.name}.")
-    return datasets_from_loader_output(items, str(p), label or p.name)
+    name, hints = label or p.name, []
+    text = [d for d in items if (getattr(d, "meta_data", None) or {}).get("loader") in TEXT_LOADERS]
+    if text:
+        unit = text_q_unit(p)
+        qmax = max((float(np.nanmax(d.x)) for d in text if len(d.x)), default=0.0)
+        if unit == "1/nm":
+            for d in text:
+                d._xunit = unit
+            hints.append(f"{name}: Q converted from 1/nm (stated in the header) to 1/Å.")
+        elif unit is None and qmax > TEXT_Q_HINT:
+            hints.append(f"{name}: no Q unit in the header, so Q was read as 1/Å, up to {qmax:.3g}. "
+                         "If the file is in 1/nm, name the column 'Q (1/nm)' and load it again.")
+    records, messages = datasets_from_loader_output(items, str(p), name)
+    return records, hints + messages
 
 
 def supported_extensions() -> list[str]:
@@ -438,7 +501,9 @@ class Session:
             recs, msgs = load_file(ds.source)
             if not recs:
                 raise UserError("Reloaded file contained no 1D data.")
-            rec = recs[0]
+            if ds.entry >= len(recs):
+                raise UserError(f"Reloaded file has only {len(recs)} 1D dataset(s); entry {ds.entry + 1} is missing.")
+            rec = recs[ds.entry]
             rec["label"] = ds.label
             new = Dataset(id=ds.id, **rec)
             self.datasets[ds.id] = new
@@ -492,6 +557,8 @@ class Session:
             kernel = self.kernel(full_name)
             if ds is not None:
                 data = ds.to_sasmodels_data()
+                if data.dy is None:       # sasmodels indexes dy; it does not affect the curve
+                    data.dy = np.ones_like(ds.q)
             else:
                 qmin, qmax, n = grid
                 data = empty_data1D(np.geomspace(qmin, qmax, n))

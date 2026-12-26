@@ -101,6 +101,16 @@ def test_match_scale_and_background_recovers_truth(session):
     assert out["background"] == pytest.approx(0.05, rel=1e-6)
 
 
+def test_slit_smeared_data_with_zero_width_evaluates(session):
+    """USAXS exports carry dxl > 0 and dxw = 0, which loads as dxw=None."""
+    q = np.geomspace(1e-4, 0.05, 100)
+    rec = dict(label="usaxs", source="upload:usaxs", q=q, i=np.ones_like(q), di=0.1 * np.ones_like(q),
+               dq=None, dxl=np.full_like(q, 0.02), dxw=None)
+    ds = session._add_records([rec])[0]
+    out = session.evaluate({"model": "sphere", "params": {"radius": 500}, "dataset": ds.id})
+    assert all(np.isfinite(out["theory"]))
+
+
 def test_bad_input_is_reported(session):
     with pytest.raises(UserError):
         session.evaluate({"model": "not_a_model", "params": {}})
@@ -124,3 +134,20 @@ def test_single_precision_unless_model_needs_double():
     assert precision("sphere+flexible_cylinder") == "double"
     s = Session()
     assert s.kernel("cylinder").dtype.itemsize == 4
+
+
+def test_reload_preserves_entry_in_multi_entry_xml(session, tmp_path):
+    raw = (EXAMPLES / "sphere_hardsphere.xml").read_text()
+    i0, i1 = raw.index("<SASentry"), raw.index("</SASentry>") + len("</SASentry>")
+    e1 = raw[i0:i1]
+    e2 = lambda val: e1.replace("<Title></Title>", "<Title>second</Title>").replace("11.93504196670209", str(val))
+    p = tmp_path / "two.xml"
+    p.write_text(raw[:i0] + e1 + "\n  " + e2(99.0) + raw[i1:])
+    added, _ = session.load_path(str(p))
+    assert len(added) == 2 and added[1].entry == 1 and added[1].i[0] == pytest.approx(99.0)
+    p.write_text(raw[:i0] + e1 + "\n  " + e2(77.5) + raw[i1:])
+    reloaded, _ = session.reload(added[1].id)
+    assert reloaded.entry == 1 and reloaded.i[0] == pytest.approx(77.5)
+    p.write_text(raw)
+    with pytest.raises(UserError, match="entry 2"):
+        session.reload(added[1].id)

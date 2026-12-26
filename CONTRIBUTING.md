@@ -15,7 +15,8 @@ python -m pytest -q
 
 The tests (Linux and macOS, Python 3.10–3.13) build a tiny synthetic curve library and never
 download the real one. `examples/` has measured flexible elliptical cylinder SANS data (metadata
-removed), synthetic sphere × hard-sphere data (canSAS XML, NXcanSAS) and a SAXS set in nm⁻¹.
+removed), synthetic sphere × hard-sphere data (canSAS XML, NXcanSAS), a SAXS set in nm⁻¹ and
+simulated slit-smeared (USANS-like) spheres.
 
 ## Layout
 
@@ -39,6 +40,18 @@ ds, _ = s.load_path("run.xml")
 s.evaluate({"model": "sphere", "structure_factor": "hardsphere",
             "params": {"radius": 60, "volfraction": 0.2}, "dataset": ds[0].id})["chisq"]
 ```
+
+## Documentation
+
+The user documentation is in `docs/` (Markdown, MkDocs Material, as for IQuana). Preview it with:
+
+```bash
+pip install -e ".[docs]"
+mkdocs serve
+```
+
+Pull requests check that it builds without broken links; merging into `main` publishes it. When a
+change affects what users see, update the matching page in the same pull request.
 
 ## Releasing (maintainers)
 

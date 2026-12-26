@@ -105,36 +105,34 @@ function tokenize(text) {
   while (i < text.length) {
     re.lastIndex = i; m = re.exec(text);
     if (!m || m[0].length === 0) throw new Error(`cannot read "${text.slice(i)}"`);
-    out.push(m[1] !== undefined ? { t: 'num', v: Number(m[1]) } : m[2] !== undefined ? { t: 'ref', v: m[2] } : { t: 'op', v: m[3] === '**' ? '^' : m[3] });
+    out.push(m[1] !== undefined ? { t: 'num', v: Number(m[1]), int: /^\d+$/.test(m[1]) } : m[2] !== undefined ? { t: 'ref', v: m[2] } : { t: 'op', v: m[3] === '**' ? '^' : m[3] });
     i = re.lastIndex;
   }
   return out;
 }
-function parseExpr(text) {    // → AST; same grammar as sassafras/multi.py
+function parseExpr(text) {    // → AST; same grammar as sassafras/multi.py (tests/expressions.json checks both)
   const tk = tokenize(text); let k = 0;
   const peek = () => tk[k], take = v => { if (tk[k]?.v === v) { k++; return true; } return false; };
   const atom = () => {
     const t = tk[k++];
     if (!t) throw new Error('unexpected end');
-    if (t.t === 'num') return { n: t.v };
+    if (t.t === 'num') return { n: t.v, int: t.int };
     if (t.t === 'ref') return { r: t.v };
     if (t.v === '(') { const e = sum(); if (!take(')')) throw new Error('missing )'); return e; }
-    if (t.v === '-') return { neg: unary() };
-    if (t.v === '+') return unary();
     throw new Error(`unexpected "${t.v}"`);
   };
-  const unary = () => atom();
+  // As in Python, unary minus binds looser than the power: -x^2 = -(x^2), x^-2 = x^(-2)
+  const unary = () => take('-') ? { neg: unary() } : take('+') ? unary() : power();
   const power = () => {
-    const b = unary();
+    const b = atom();
     if (take('^')) {
-      const e = power();
-      const ev = e.n ?? (e.neg && e.neg.n !== undefined ? -e.neg.n : NaN);
-      if (!Number.isInteger(ev)) throw new Error('only integer powers are allowed');
+      const e = unary();
+      if (!(e.neg || e).int) throw new Error('only integer powers are allowed');
       return { op: '^', a: b, b: e };
     }
     return b;
   };
-  const prod = () => { let a = power(); for (;;) { const o = peek()?.v; if (o === '*' || o === '/') { k++; a = { op: o, a, b: power() }; } else return a; } };
+  const prod = () => { let a = unary(); for (;;) { const o = peek()?.v; if (o === '*' || o === '/') { k++; a = { op: o, a, b: unary() }; } else return a; } };
   const sum = () => { let a = prod(); for (;;) { const o = peek()?.v; if (o === '+' || o === '-') { k++; a = { op: o, a, b: prod() }; } else return a; } };
   const ast = sum();
   if (k < tk.length) throw new Error(`unexpected "${tk[k].v}"`);
@@ -207,8 +205,8 @@ function decorateParams() {
     btn.onclick = () => {
       const m = (M.mode[fullName()] ||= {});
       m[p.name] = each ? 'all' : 'each';
-      if (!each) syncShared(); else { syncShared(); }   // going shared: the active value wins
-      multiStore(); decorateParams(); queueEval(0);
+      syncShared();   // going shared: the active value wins
+      multiStore(); decorateParams(); updateFitButtons(); queueEval(0);
     };
     wrap.querySelector('.row1 .right').prepend(btn);
     if (each) {
@@ -223,7 +221,7 @@ function decorateParams() {
       inp.onchange = () => {
         (M.expr[S.activeId] ||= {})[p.name] = inp.value.trim();
         fx.classList.toggle('on', !!inp.value.trim());
-        queueEval(0);
+        resolveAll(); showExprErrors(); updateFitButtons(); queueEval(0);
       };
       row.append(el('span', {}, 'ƒ ='), inp);
       wrap.append(row);
@@ -256,7 +254,7 @@ evaluate = async function (serial) {
   if (!multiOn()) { M.curves = {}; return _evaluate(serial); }
   ensureSnaps(); syncShared(); resolveAll();
   for (const name of Object.keys(M.expr[S.activeId] || {})) controls[name]?.sync();   // show expression values
-  showExprErrors();
+  showExprErrors(); updateFitButtons();
   const base = request(), ids = multiMembers();
   try {
     const outs = await Promise.all(ids.map(id => {
@@ -395,14 +393,14 @@ onControlsBuilt = function () {
 /* --------------------------------------------------------------- fitting */
 function multiFitRequest(withFree = true) {
   ensureSnaps(); syncShared(); resolveAll();
-  const al = aliases(), names = withFree ? [...freeSet()] : [];
+  const al = aliases(), names = withFree ? activeFree() : [];
   const members = multiMembers().map(id => {
     const s = M.snap[id], pd = {}, free = {};
     for (const [k, v] of Object.entries(s.pd)) if (v.width > 0 || names.includes(`${k}_pd`)) pd[k] = { n: 35, nsigma: 3, ...v };
     for (const name of names) {
-      const base = name.endsWith('_pd') ? name.slice(0, -3) : name;
-      if (modeOf(base) === 'each' && (M.expr[id] || {})[base] && !M.errors[`${id}:${base}`]) continue;
-      if (name.endsWith('_pd')) { if (s.pd[base]) free[name] = [0, 1]; }
+      const isPd = name.endsWith('_pd'), base = isPd ? name.slice(0, -3) : name;
+      if (!isPd && modeOf(base) === 'each' && (M.expr[id] || {})[base] && !M.errors[`${id}:${base}`]) continue;
+      if (isPd) { if (s.pd[base]) free[name] = [0, 1]; }
       else if (s.ranges[name]) free[name] = [s.ranges[name].lo, s.ranges[name].hi];
     }
     return { id, alias: al[id], params: s.params, pd, free, window: windowRange() };
@@ -417,12 +415,33 @@ function multiFitRequest(withFree = true) {
   const free = {}; for (const m of members) for (const [k, v] of Object.entries(m.free)) free[`${m.alias}.${k}`] = v;
   return { ...request(), method: $('fit-method').value, members, shared, constraints, free, controls: S.controls };
 }
+function multiFreeCount() {
+  ensureSnaps(); resolveAll();
+  const ids = multiMembers();
+  let n = 0;
+  for (const name of activeFree()) {
+    const isPd = name.endsWith('_pd'), base = isPd ? name.slice(0, -3) : name;
+    if (modeOf(base) === 'all') {
+      const s = M.snap[ids[0]];
+      if (isPd ? s?.pd?.[base] : s?.ranges?.[base]) n += 1;
+    } else {
+      for (const id of ids) {
+        const s = M.snap[id];
+        if (!isPd && (M.expr[id] || {})[base] && !M.errors[`${id}:${base}`]) continue;
+        if (isPd ? s?.pd?.[base] : s?.ranges?.[base]) n += 1;
+      }
+    }
+  }
+  return n;
+}
 const _fitRequest = fitRequest;
 fitRequest = function () { return multiOn() ? multiFitRequest(true) : _fitRequest(); };
 
 const _startFit = startFit;
 startFit = async function () {
-  M.before = multiOn() ? Object.fromEntries(multiMembers().map(id => [id, cloneSnap(M.snap[id])])) : null;
+  M.before = multiOn()
+    ? { model: fullName(), snaps: Object.fromEntries(multiMembers().map(id => [id, cloneSnap(M.snap[id])])) }
+    : null;
   return _startFit();
 };
 $('fit-run').onclick = startFit;
@@ -462,11 +481,15 @@ finishFit = function (st) {
 const _undoFit = undoFit;
 undoFit = function () {
   if (!M.before || running()) return _undoFit();
-  for (const [id, s] of Object.entries(M.before)) {
+  if (M.before.model !== fullName()) {
+    setStatus('Undo applies to the model that was fitted; switch back to it first.', 'warn');
+    return;
+  }
+  for (const [id, s] of Object.entries(M.before.snaps)) {
     if (!M.snap[id]) continue;
     Object.assign(M.snap[id].params, s.params); M.snap[id].pd = s.pd; M.snap[id].ranges = s.ranges;
   }
-  S.pd = M.snap[S.activeId].pd; S.ranges = M.snap[S.activeId].ranges;
+  if (M.snap[S.activeId]) { S.params = M.snap[S.activeId].params; S.pd = M.snap[S.activeId].pd; S.ranges = M.snap[S.activeId].ranges; }
   M.before = null; F.before = null;
   syncAll(); updateFitButtons(); queueEval(0);
   setStatus('Restored every dataset\'s values from before the joint fit.');
@@ -477,10 +500,11 @@ updateFitButtons = function () {
   _updateFitButtons();
   if (!multiOn()) return;
   const noDi = multiMembers().map(id => S.datasets.find(d => d.id === id)).filter(d => !d.has_di);
-  const n = freeSet().size;
+  const n = multiFreeCount();
   $('fit-run').disabled = running() || noDi.length > 0 || n === 0;
   $('fit-run').title = noDi.length ? `${noDi[0].label} has no dI` : n === 0 ? 'Tick the parameters to vary'
-    : `Joint fit of ${multiMembers().length} datasets (shared, per-dataset and expression parameters)`;
+    : `Joint fit of ${multiMembers().length} datasets (${n} free parameter${n > 1 ? 's' : ''})`;
+  $('fit-count').textContent = n ? `${n} free` : '';
 };
 
 /* ------------------------------------------------------ notebook & copy */
@@ -492,14 +516,19 @@ notebookRequest = function () {
   if (t) Object.assign(chisq, t.per);
   return { ...req, fit: typeof fitInfo === 'function' ? fitInfo() : null, chisq_n: chisq };
 };
-const _summaryText = summaryText;
-summaryText = function () {
-  if (!multiOn()) return _summaryText();
+function multiHeaderLines() {
   const t = multiTotals(), al = aliases(), ids = multiMembers(), fit = fitNow();
   const lines = [`sassafras ${$('versions').dataset.version || ''} · ${new Date().toLocaleString()}`,
     `Multi: ${ids.map(id => `${al[id]} = ${S.datasets.find(d => d.id === id).label}`).join(', ')}`, `Model: ${fullName()}`];
-  if (fit) lines.push(`Joint fit: ${fit.engine}, ${fit.method}; χ²ᵣ = ${fmt(fit.chisq_reduced, 4)} (N = ${fit.n_points}, dof = ${fit.dof})`);
+  if (fit) lines.push(`Joint fit: ${fit.engine}, ${fit.method}${fit.cancelled ? ' (cancelled)' : ''}; χ²ᵣ = ${fmt(fit.chisq_reduced, 4)} (N = ${fit.n_points}, dof = ${fit.dof})` +
+    (fit.at_bound.length ? `; at bound: ${fit.at_bound.join(', ')}` : ''));
   else if (t) lines.push(`χ²/N: ${fmt(t.chisq, 4)} combined (N = ${t.n}); ` + Object.entries(t.per).map(([a, v]) => `${a} ${fmt(v, 4)}`).join(', '));
+  return { lines, fit };
+}
+const _summaryText = summaryText;
+summaryText = function () {
+  if (!multiOn()) return _summaryText();
+  const { lines, fit } = multiHeaderLines();
   const table = multiTable(), all = [table.head, ...table.rows];
   const widths = table.head.map((_, k) => Math.max(...all.map(r => r[k].length)) + 2);
   lines.push('Parameters (= shared, ƒ expression' + (fit ? ', ± 1σ from BUMPS' : '') + '):');
@@ -509,11 +538,15 @@ summaryText = function () {
 const _summaryHtml = summaryHtml;
 summaryHtml = function () {
   if (!multiOn()) return _summaryHtml();
-  const t = multiTable(), [first, ...rest] = summaryText().split('\n');
+  const { lines: [first, ...rest], fit } = multiHeaderLines();
+  const t = multiTable();
+  const cell = 'style="padding:2px 10px 2px 0;border-bottom:1px solid #e5eae2;text-align:left"';
   // copy-all puts the figure after the first paragraph, so the summary must start with one
-  return `<p>${esc(first)}</p><pre style="font:12px ui-monospace,Menlo,monospace">${esc(rest.join('\n'))}</pre>` +
-    `<table><tr>${t.head.map(h => `<th style="text-align:left;padding:2px 10px 2px 0">${esc(h)}</th>`).join('')}</tr>` +
-    t.rows.map(r => `<tr>${r.map(c => `<td style="padding:2px 10px 2px 0">${esc(c)}</td>`).join('')}</tr>`).join('') + '</table>';
+  return `<p style="margin:0 0 4px"><b>${esc(first)}</b></p>` +
+    `<p style="margin:0 0 6px;color:#4e5d49;font-size:90%">${rest.map(esc).join('<br>')}` +
+    `<br>Parameters (= shared, ƒ expression${fit ? ', ± 1σ from BUMPS' : ''}):</p>` +
+    `<table style="border-collapse:collapse;font-size:90%"><tr>${t.head.map(h => `<th ${cell}>${esc(h)}</th>`).join('')}</tr>` +
+    t.rows.map(r => `<tr>${r.map(c => `<td ${cell}>${esc(c)}</td>`).join('')}</tr>`).join('') + '</table>';
 };
 function multiTable() {
   const al = aliases(), ids = multiMembers(), raw = F.result?.raw && fitCurrent() ? F.result.raw : null;
@@ -528,7 +561,14 @@ function multiTable() {
       if (raw && key in raw.stderr) c += e === null ? ' ± ?' : ` ± ${fmt(e, 2)}`;
       if (ex && !M.errors[`${id}:${p.name}`]) c += ` ƒ ${ex}`;
       const pd = M.snap[id].pd[p.name];
-      if (pd && pd.width > 0) c += ` [PD ${fmt(pd.width, 3)}]`;
+      const pdKey = each ? `${al[id]}.${p.name}_pd` : `${p.name}_pd`;
+      const pdFitted = !!(raw && pdKey in raw.stderr);
+      if ((pd && pd.width > 0) || pdFitted) {
+        const w = pd ? pd.width : 0, ty = pd?.type || 'gaussian', epd = raw?.stderr?.[pdKey];
+        let pt = `PD ${fmt(w, 3)} ${ty}`;
+        if (pdFitted) pt += ` ± ${epd === null ? '?' : fmt(epd, 2)}`;
+        c += ` [${pt}]`;
+      }
       row.push(c);
     }
     rows.push(row);

@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- User documentation at [sasview.github.io/sassafras](https://sasview.github.io/sassafras/), built from
+  `docs/` with MkDocs.
+- **Fixed: text and CSV files in nm⁻¹ were read as Å⁻¹**, making lengths 10 times too small. A unit in the
+  header (`Q (nm^-1)`, `Q (1/nm)`, a row of units, …) is now used, with a message. Text files without a unit
+  are still read as Å⁻¹, with a hint if Q goes above 2.
+- **Fixed: Levenberg–Marquardt could stop at once when a fitted polydispersity started at 0.** It now starts
+  from 0.1. No fit returns values worse than the ones it started from.
+- **Fixed: the last state was not restored on the next launch**, because the port, and so the browser's
+  storage, changed every time. The default port is now 7277, or any free one if it is taken.
+- **Fixed: data without dI could not be used with a model** ("'NoneType' object is not subscriptable").
+- **Fixed: slit-smeared data with a zero slit width** (USANS, USAXS) could not be used with a model (#4, thanks to
+  @rozyczko). New example: `examples/sphere_slit.xml`.
+- **Fixed: Multi showed `-x^2` as `(-x)^2`** while the fit used `-(x^2)` (#5, thanks to @rozyczko). Both
+  expression readers are now tested against one table.
+- **Fixed: messages about a loaded file** (skipped, converted, …) disappeared as soon as the plot redrew.
+- **Fixed: the CSV export said "not a fit" after a fit.**
+
 ## 0.7.0
 
 - `pip install sassafras` includes fitting (bumps) and IQuana notebooks (IQuana, JupyterLab); the

@@ -15,13 +15,16 @@ Sassafras runs locally as a browser GUI (no external JavaScript) and is part of
 the [SasView](https://www.sasview.org) ecosystem, alongside sasmodels, sasdata
 and [IQuana](https://github.com/SasView/IQuana).
 
+**[Documentation](https://sasview.github.io/sassafras/)**: installation, a five-minute quickstart, the
+user guide and troubleshooting. This page is the short version.
+
 ## Install and run
 
 ```bash
 pip install sassafras
 sassafras                                   # or: python -m sassafras
 sassafras run_1234.xml run_1235.h5 -m core_shell_sphere -s hardsphere
-sassafras /data/reduced/                    # every readable file in a folder (≤ 50)
+sassafras /data/reduced/                    # every readable file in a folder (≤ 50 candidate files)
 ```
 
 A browser tab opens on `http://127.0.0.1:…`; stop with Ctrl+C or **Stop
@@ -29,7 +32,7 @@ server**. Nothing leaves your machine except the one-off curve-library
 download for Guess (~290 MB, in the background on first start; `--no-fetch`
 skips it).
 
-* Options: `--port 8765` · `--no-browser` · `-m MODEL` · `-s STRUCTURE_FACTOR` ·
+* Options: `--port N` (default 7277) · `--no-browser` · `-m, --model NAME` · `-s, --sq NAME` ·
   `--notebook-dir DIR` · `--no-fetch` · `--check` (load, compile, evaluate
   once, print a JSON summary, exit).
 * sasmodels needs a C compiler (Xcode command-line tools on macOS). Each model
@@ -42,9 +45,10 @@ skips it).
 * Drop files on the page, browse, or type a file or folder path (path-loaded
   files can be re-read with ↻ while reduction is still writing them).
 * Any format sasdata reads: canSAS XML, NXcanSAS, ASCII/CSV, IGOR `.abs/.cor`,
-  Anton Paar `.pdh`, … Q is shown in Å⁻¹ (nm⁻¹ files are converted); points
-  with Q ≤ 0, non-finite values or dI ≤ 0 are dropped with a note; 2D data are
-  skipped.
+  Anton Paar `.pdh`, … Q is shown in Å⁻¹ (nm⁻¹ files are converted; plain
+  text and CSV need the unit in the header, e.g. `Q (1/nm)`, or are read as Å⁻¹); points
+  with Q ≤ 0, non-finite values or individual dI ≤ 0 are dropped with a note (if every point has
+  dI ≤ 0, the dI column is dropped instead); 2D data are skipped.
 * The **active** dataset (radio) supplies the Q points and resolution (pinhole
   dQ or slit, as in SasView) and is the one scored. Other ticked datasets are
   drawn for comparison. With no dataset the model is drawn on a log-spaced Q
@@ -59,7 +63,7 @@ skips it).
   toggle; **PD** opens its polydispersity (the button lights up once the width
   is above 0).
 * Values carry over between models by name; each model remembers its own
-  settings, and the last state is restored on the next launch.
+  settings. The last state is restored on the next launch.
 * **Match**: **Scale** or **Scale+bg** solve scale (and background) by weighted
   least squares in the χ² window; **bg** sets background from the 3
   highest-Q points (done once automatically for each new dataset).
@@ -78,8 +82,8 @@ differential evolution, and DREAM (± from the posterior).
 The fit runs in the background (**Cancel** keeps the best point so far). When
 it finishes the sliders move, each fitted value shows ±1σ (⚑ if it hit a
 bound), the starting curve is pinned and **Undo fit** restores it. **Fit χ²ᵣ**
-is the reduced χ², Σ((I − model)/dI)²/(N − p); it and the ± values are struck
-through once you change anything by hand.
+is the reduced χ², Σ((I − model)/dI)²/(N − p); it is struck through (and the ±
+values clear) once you change anything by hand.
 
 ## Mix
 
@@ -103,8 +107,9 @@ concentration series, or SANS + SAXS.
   the panel. Expressions are parsed, never executed; cycles are refused.
 * **Fit** runs one joint fit; χ²/N, pinned curves and residuals cover every
   dataset, each in its own colour.
-* **Save**/**Load**, **Copy** and the notebook (an IQuana `MultiFitter`)
-  include every dataset.
+* **Save**/**Load**, **Copy → All / Figure / Params** and the notebook (an
+  IQuana `MultiFitter`) include every dataset (**Copy → Data** and **CSV ↓**
+  export the active dataset).
 
 ## Guess
 

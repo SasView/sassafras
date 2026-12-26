@@ -1,0 +1,14 @@
+/* Same greens as the sassafras GUI ("chopped"). */
+:root,
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #3b7d1f;
+  --md-primary-fg-color--dark: #2c5e17;
+  --md-accent-fg-color: #2c5e17;
+  --md-typeset-a-color: #2c6a14;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #2c5e17;
+  --md-accent-fg-color: #9bdc70;
+  --md-typeset-a-color: #7cc84a;
+}
+.md-typeset img { border: 1px solid var(--md-default-fg-color--lightest); border-radius: 4px; }

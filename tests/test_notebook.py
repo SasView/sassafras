@@ -91,3 +91,45 @@ def test_exported_notebook_runs_and_reproduces_chisq(session, tmp_path):
     m = re.search(r"χ²/N = ([0-9.eE+-]+)", text)
     assert m, text[-500:]
     assert float(m.group(1)) == pytest.approx(req["chisq_n"], rel=1e-3)   # single vs double precision
+
+
+def test_no_di_and_dq_without_di_csv_snapshots(session, tmp_path, monkeypatch):
+    import numpy as np
+    q = np.geomspace(0.01, 0.3, 25)
+    truth = np.array(session.evaluate({"model": "sphere", "params": {"radius": 40},
+                                       "grid": {"qmin": q[0], "qmax": q[-1], "n": q.size}})["theory"])
+    # 1) Uploaded dataset with no dI and no dQ
+    ds_plain = session._add_records([dict(label="plain", source="upload:plain.txt", q=q, i=truth, di=None, dq=None)])[0]
+    out_plain = build(session, request_for(session, ds_plain, "sphere", params={"radius": 40}))
+    code_plain = sources(out_plain["notebook"])
+    assert "# columns Q, I (" in code_plain
+    assert "set_resolution('none')" in code_plain
+    assert "d.dy" not in code_plain and "show_residuals=False" in code_plain
+
+    # 2) Uploaded dataset with dQ but no dI: CSV cannot carry dQ without dI -> median dQ/Q pinhole resolution + note
+    ds_dq = session._add_records([dict(label="dqonly", source="upload:dqonly.txt", q=q, i=truth, di=None, dq=0.05 * q)])[0]
+    out_dq = build(session, request_for(session, ds_dq, "sphere", params={"radius": 40}))
+    code_dq = sources(out_dq["notebook"])
+    assert "# columns Q, I (" in code_dq
+    assert "set_resolution('pinhole', dq_over_q=0.05)" in code_dq
+    assert any("median dQ/Q" in n for n in out_dq["notes"])
+    assert "d.dy" not in code_dq
+
+    # 3) If iquana is installed, verify the dQ-without-dI notebook cells execute without divide-by-zero
+    import importlib.util
+    if importlib.util.find_spec("iquana"):
+        import contextlib, io, warnings
+        for name, raw in out_dq["files"].items():
+            (tmp_path / name).write_bytes(raw)
+        monkeypatch.chdir(tmp_path)
+        g = {}
+        buf = io.StringIO()
+        with warnings.catch_warnings(record=True) as caught, contextlib.redirect_stdout(buf):
+            warnings.simplefilter("always", RuntimeWarning)
+            for cell in out_dq["notebook"]["cells"]:
+                if cell["cell_type"] == "code":
+                    src = cell["source"].replace("fitter.plot_model(show_residuals=False, log_scale=True)", "pass")
+                    exec(compile(src, "cell", "exec"), g)
+        assert not [w for w in caught if "divide" in str(w.message).lower()]
+        assert "Evaluated model over 25 points (no dI column; χ²/N not computed)" in buf.getvalue()
+        assert np.all(np.isfinite(g["model_I"]))
