@@ -25,6 +25,7 @@ sassafras
 | Fit a contrast or concentration series together | [Several datasets](multi.md) |
 | Get a suggestion for the model | [Guess](guess.md) |
 | Keep, share or continue the analysis | [Saving and exporting](export.md) |
+| Command-line options, files and settings | [Command line and files](reference.md) |
 | Fix a problem | [Troubleshooting](troubleshooting.md) |
 
 ## What it is not

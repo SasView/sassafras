@@ -14,7 +14,9 @@ follows from the other two.*
 2. Choose the model, then tick **Multi**.
 3. For each parameter, choose:
     * **all**: one value for every dataset.
-    * **each**: a separate value per dataset. Scale, background and solvent SLDs start this way.
+    * **each**: a separate value per dataset. Global scale, background and solvent SLDs start this way
+      (in a [Mix](models.md#mix-more-than-one-form-factor), component scales such as `A_scale` start as
+      **all**).
 4. Click a dataset's radio button to edit its own values. The panel shows which one you are editing.
 5. Tick **Fit**, tick the parameters to vary, and press **Fit** for one joint fit.
 
@@ -32,16 +34,16 @@ panel:
 (h2o.background + d2o.background) / 2
 ```
 
-You can use numbers, `dataset.parameter`, `+ - * /`, brackets and whole-number powers (`^` or `**`). A
-name without a dataset means the dataset you are editing. As in Python, `-x^2` means
-`-(x^2)`.
+You can use numbers, `dataset.parameter` (including polydispersity widths, e.g. `h2o.radius_pd`),
+`+ - * /`, brackets and whole-number powers (`^` or `**`). A name without a dataset means the dataset
+you are editing. As in Python, `-x^2` means `-(x^2)`.
 
 ## Tips
 
 * Set the solvent SLD of every dataset first. Shared SLDs mean nothing until the contrasts are right.
 * Backgrounds can differ a lot between contrasts. Press **bg** on each dataset, and check that the
   slider maximum leaves room for the fit.
-* Every ticked dataset needs dI.
+* Every ticked dataset needs dI to run a joint fit (overlaying curves still works without it).
 * Match, bg and Guess work on the active dataset only. A guessed model is then applied to all of them,
   so check the others.
 * To reopen a saved Multi setup, load the data files first and the JSON second.

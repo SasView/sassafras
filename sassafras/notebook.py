@@ -30,6 +30,7 @@ import datetime as _dt
 import importlib.metadata
 import importlib.util
 import json
+import math
 import os
 import re
 import shutil
@@ -120,9 +121,10 @@ def _entry(session: Session, *, model, sf, desc, ds, params, pd, free, window, t
         csv_name = f"{stem}_data.csv"
         cols = [ds.q, ds.i] + ([ds.di] if ds.di is not None else []) + ([ds.dq] if ds.dq is not None and ds.di is not None else [])
         header = "Q_invA,I" + (",dI" if ds.di is not None else "") + (",dQ" if ds.dq is not None and ds.di is not None else "")
+        col_names = ", ".join(["Q", "I"] + (["dI"] if ds.di is not None else []) + (["dQ"] if ds.dq is not None and ds.di is not None else []))
         lines = [header] + [",".join(repr(float(c[k])) for c in cols) for k in range(ds.q.size)]
         files[csv_name] = ("\n".join(lines) + "\n").encode()
-        source, entry, comment = repr(csv_name), 0, "   # columns Q, I, dI, dQ (Q in 1/Å), exported by sassafras"
+        source, entry, comment = repr(csv_name), 0, f"   # columns {col_names} (Q in 1/Å), exported by sassafras"
         why = "it was uploaded through the browser" if src is None else \
               "sassafras rescaled Q or dropped points on load" if ds.altered else "the original file is no longer at its path"
         notes.append(f"{who}Data are read from `{csv_name}`, a snapshot of exactly what sassafras plotted, because {why}."
@@ -138,7 +140,18 @@ def _entry(session: Session, *, model, sf, desc, ds, params, pd, free, window, t
                         + (f", slit_width={_num(np.median(ds.dxw))}" if ds.dxw is not None else "") + ")")
             notes.append(f"{who}Slit smearing is set from the median slit length/width (the CSV snapshot cannot carry slit columns).")
     elif ds.dq is not None:
-        res_line = f"{target}.set_resolution('data')   # pinhole dQ from the data, as in sassafras"
+        if use_original or ds.di is not None:
+            res_line = f"{target}.set_resolution('data')   # pinhole dQ from the data, as in sassafras"
+        else:
+            dq_q = float(np.median(ds.dq / ds.q))
+            if math.isfinite(dq_q) and dq_q > 0:
+                res_line = (f"{target}.set_resolution('pinhole', dq_over_q={_num(dq_q)})"
+                            "   # median dQ/Q (CSV cannot carry dQ without dI)")
+                notes.append(f"{who}Pinhole smearing is set from the median dQ/Q = {_num(dq_q)} "
+                             "(the CSV snapshot cannot carry a dQ column without dI).")
+            else:
+                res_line = f"{target}.set_resolution('none')   # CSV snapshot cannot carry dQ without dI"
+                notes.append(f"{who}Pinhole dQ could not be exported without dI; resolution is set to 'none'.")
     else:
         res_line = f"{target}.set_resolution('none')   # the data carry no dQ"
 
@@ -255,15 +268,23 @@ def build(session: Session, req: dict) -> dict:
     if q_line:
         setup.append(q_line)
     model_cell = model_lines + [""] + p_lines + ([""] + pd_lines if pd_lines else []) + ["", "fitter.get_params()"]
-    check = ["import numpy as np", "",
-             "# model at the exported values, with the data's resolution, inside the Q window",
-             "model_I = fitter.calculate()",
-             "d = fitter.data",
-             "sel = np.isfinite(model_I)",
-             "chi2_N = np.mean(((d.y[sel] - model_I[sel]) / d.dy[sel]) ** 2)",
-             f"print(f'χ²/N = {{chi2_N:.6g}} over {{sel.sum()}} points'" +
-             (f" + '   (sassafras: {chisq_n:.6g})'" if chisq_n is not None else "") + ")",
-             "fitter.plot_model(show_residuals=True, log_scale=True)"]
+    if ds.di is not None:
+        check = ["import numpy as np", "",
+                 "# model at the exported values, with the data's resolution, inside the Q window",
+                 "model_I = fitter.calculate()",
+                 "d = fitter.data",
+                 "sel = np.isfinite(model_I)",
+                 "chi2_N = np.mean(((d.y[sel] - model_I[sel]) / d.dy[sel]) ** 2)",
+                 f"print(f'χ²/N = {{chi2_N:.6g}} over {{sel.sum()}} points'" +
+                 (f" + '   (sassafras: {chisq_n:.6g})'" if chisq_n is not None else "") + ")",
+                 "fitter.plot_model(show_residuals=True, log_scale=True)"]
+    else:
+        check = ["import numpy as np", "",
+                 "# model at the exported values, with the data's resolution, inside the Q window",
+                 "model_I = fitter.calculate()",
+                 "sel = np.isfinite(model_I)",
+                 "print(f'Evaluated model over {sel.sum()} points (no dI column; χ²/N not computed)')",
+                 "fitter.plot_model(show_residuals=False, log_scale=True)"]
     if free:
         fit_md = ["## Fit", "", f"{METHOD_NAMES.get(method, method)}; bounds are the sassafras slider ranges."]
         fit_cell = [f"result = {FIT_CALLS.get(method, FIT_CALLS['lm'])}", "fitter.plot_results(show_residuals=True)"]
@@ -380,7 +401,10 @@ def build_multi(session: Session, req: dict) -> dict:
              "for name in fit.names:",
              "    d, m = fit[name].data, pred[name]",
              "    sel = np.isfinite(m)",
-             "    print(f'{name}: χ²/N = {np.mean(((d.y[sel] - m[sel]) / d.dy[sel]) ** 2):.6g} over {sel.sum()} points')"]
+             "    if d.dy is not None and np.all(d.dy[sel] > 0):",
+             "        print(f'{name}: χ²/N = {np.mean(((d.y[sel] - m[sel]) / d.dy[sel]) ** 2):.6g} over {sel.sum()} points')",
+             "    else:",
+             "        print(f'{name}: evaluated over {sel.sum()} points (no dI)')"]
     if sass:
         check.append(f"print('sassafras:', {{k: round(v, 6) for k, v in {sass!r}.items()}})")
     check.append("fit.plot_model()")

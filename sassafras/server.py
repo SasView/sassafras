@@ -184,7 +184,7 @@ def open_server(handler, port: int | None) -> Server:
 def main(argv=None):
     parser = argparse.ArgumentParser(
         prog="sassafras",
-        description="Rapid SANS/SAXS data viewer with live sasmodels overlays (chi-by-eye).")
+        description="Quick-look 1D SANS/SAXS viewer with live sasmodels overlays, BUMPS fitting and IQuana export.")
     parser.add_argument("files", nargs="*", help="data files or folders to load at start-up")
     parser.add_argument("-m", "--model", default=None,
                         help="initial form factor (default: last used in this browser, else sphere)")
@@ -210,7 +210,7 @@ def main(argv=None):
     try:
         session = Session()
     except ImportError as exc:
-        raise SystemExit(f"Missing dependency: {exc}\nInstall with: pip install sasmodels sasdata numpy")
+        raise SystemExit(f"Missing dependency: {exc}\nInstall with: pip install sassafras")
 
     messages = []
     for f in args.files:

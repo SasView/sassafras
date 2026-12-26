@@ -5,15 +5,15 @@ used and tested directly from Python:
 
     >>> from sassafras.backend import Session
     >>> s = Session()
-    >>> ds = s.load_path("sample.xml")
-    >>> out = s.evaluate({"model": "sphere", "params": {"radius": 60}})
+    >>> added, _ = s.load_path("sample.xml")
+    >>> out = s.evaluate({"model": "sphere", "params": {"radius": 60}, "dataset": added[0].id})
 
 Model curves come from sasmodels' ``DirectModel`` (the same calculator that
 SasView and the sasmodels BUMPS wrapper use), so the instrument resolution
 carried by a data file (pinhole dQ or slit dxl/dxw) is applied when a dataset
 is active. Without data the model is evaluated on a plain log-spaced Q grid.
-No optimiser is used anywhere: the only "fitting" is a closed-form weighted
-linear solve for scale and background, triggered explicitly by the user.
+This module handles data loading, direct evaluation, and closed-form weighted
+linear scale/background matching; nonlinear BUMPS fitting lives in ``fit.py``.
 """
 from __future__ import annotations
 
@@ -501,7 +501,9 @@ class Session:
             recs, msgs = load_file(ds.source)
             if not recs:
                 raise UserError("Reloaded file contained no 1D data.")
-            rec = recs[0]
+            if ds.entry >= len(recs):
+                raise UserError(f"Reloaded file has only {len(recs)} 1D dataset(s); entry {ds.entry + 1} is missing.")
+            rec = recs[ds.entry]
             rec["label"] = ds.label
             new = Dataset(id=ds.id, **rec)
             self.datasets[ds.id] = new

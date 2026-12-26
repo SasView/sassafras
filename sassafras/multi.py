@@ -102,8 +102,16 @@ def interpret(tree: ast.AST, lookup):
     if isinstance(n.op, ast.Mult):
         return a * b
     if isinstance(n.op, ast.Div):
-        return a / b
-    return a ** b
+        try:
+            return a / b
+        except ZeroDivisionError:
+            raise UserError("Division by zero in parameter expression.") from None
+    try:
+        return a ** b
+    except ZeroDivisionError:
+        raise UserError("Division by zero in parameter expression.") from None
+    except OverflowError:
+        raise UserError("Numeric overflow in parameter expression.") from None
 
 
 def check_request(req: dict):

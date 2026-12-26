@@ -27,7 +27,7 @@ you started sassafras.
 **Fitted sizes are 10 times too small**
 :   A text file in nm⁻¹ does not state its unit, so it was read as Å⁻¹. See [Formats](data.md#formats).
 
-**χ² shows "—" or "no dI"**
+**χ² shows "—" (or Points shows "no dI")**
 :   The file has no uncertainties, or no points lie inside the χ² window.
 
 **Points are missing**
@@ -64,8 +64,8 @@ you started sassafras.
 :   Guess needs at least 8 points between 0.001 and 1 Å⁻¹. Check the χ² window and the Q unit.
 
 **The notebook is saved, but Jupyter does not open**
-:   Open the file yourself from `~/sassafras_notebooks`. The reason is in `.sassafras_jupyter.log` in
-    the same folder.
+:   Open the file yourself from `~/sassafras_notebooks` (or the `--notebook-dir` folder). The reason is
+    in `.sassafras_jupyter.log` in the same folder.
 
 ## Reporting a problem
 

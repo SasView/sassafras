@@ -39,8 +39,9 @@ particular care with:
 ## How it works
 
 Each library curve is interpolated onto your Q points and given its own best scale and background, so
-only the shape counts. Curves are ranked by χ²/N. For the model that is loaded, the parameters of its
-three closest curves are tried with a few polydispersity widths and improved with a short fit.
+only the shape counts. Curves are ranked by χ²/N. For the model that is loaded, **Mix** is switched
+off and the parameters of its three closest curves are tried with a few polydispersity widths and
+improved with a short fit (skipped when the dataset has no dI).
 
 ## The curve library
 

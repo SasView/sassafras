@@ -134,3 +134,20 @@ def test_single_precision_unless_model_needs_double():
     assert precision("sphere+flexible_cylinder") == "double"
     s = Session()
     assert s.kernel("cylinder").dtype.itemsize == 4
+
+
+def test_reload_preserves_entry_in_multi_entry_xml(session, tmp_path):
+    raw = (EXAMPLES / "sphere_hardsphere.xml").read_text()
+    i0, i1 = raw.index("<SASentry"), raw.index("</SASentry>") + len("</SASentry>")
+    e1 = raw[i0:i1]
+    e2 = lambda val: e1.replace("<Title></Title>", "<Title>second</Title>").replace("11.93504196670209", str(val))
+    p = tmp_path / "two.xml"
+    p.write_text(raw[:i0] + e1 + "\n  " + e2(99.0) + raw[i1:])
+    added, _ = session.load_path(str(p))
+    assert len(added) == 2 and added[1].entry == 1 and added[1].i[0] == pytest.approx(99.0)
+    p.write_text(raw[:i0] + e1 + "\n  " + e2(77.5) + raw[i1:])
+    reloaded, _ = session.reload(added[1].id)
+    assert reloaded.entry == 1 and reloaded.i[0] == pytest.approx(77.5)
+    p.write_text(raw)
+    with pytest.raises(UserError, match="entry 2"):
+        session.reload(added[1].id)

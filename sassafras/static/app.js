@@ -517,8 +517,10 @@ function refreshChanged() {
       const tied = S.params[`${pre}radius_effective_mode`] !== 0;
       re.classList.toggle('inactive', tied);
       re.title = tied ? 'Ignored: radius_effective_mode computes it from the form factor. Set the mode to "unconstrained" to use this value.' : '';
+      re.querySelectorAll('input, button, select').forEach(x => { x.disabled = tied; });
     }
   }
+  if (typeof updateFitButtons === 'function') updateFitButtons();
 }
 function syncAll() { for (const c of Object.values(controls)) c.sync(); refreshChanged(); }
 
@@ -889,7 +891,7 @@ function setupPlotInteraction() {
 function pin() {
   if (!S.current) return;
   const ds = activeDataset();
-  S.pinned = { ...S.current, label: `${S.current.model}${ds ? '' : ''}`, params: { ...S.params } };
+  S.pinned = { ...S.current, label: S.current.model, params: { ...S.params } };
   if (S.pinned.dataset !== (ds?.id || null)) S.pinned.residuals = null;
   if (typeof pinMembers === 'function') pinMembers();
   $('unpin').disabled = false; render();
@@ -1109,7 +1111,8 @@ async function start() {
     let model = st.startup.model, sf = st.startup.structure_factor || '';
     let preset = null;
     if (!model && last?.model && modelEntry(last.model)) {
-      model = last.model; sf = last.sf || '';
+      model = last.model;
+      if (!sf) sf = last.sf || '';
       S.components = (last.components || []).filter(c => modelEntry(c)).slice(0, MAX_FORMS - 1);
       preset = { params: last.params || {}, pd: last.pd || {}, ranges: last.ranges || {}, controls: last.controls || {} };
     }
