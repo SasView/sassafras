@@ -148,3 +148,66 @@ console.log(JSON.stringify(out));"""
     wrong = [(t, want, g) for (t, want), g in zip(EXPRESSIONS, got)
              if (g is None) != (want is None) or (want is not None and g != pytest.approx(want))]
     assert not wrong
+
+
+@pytest.mark.parametrize("text", ["1 / (x - 3)", "(x - 3) ^ -1"])
+def test_interpret_division_by_zero_raises_user_error(text):
+    known = {k: set(v) for k, v in VALUES.items()}
+    tree, _ = multi.parse(text, "own", known)
+    with pytest.raises(UserError, match="Division by zero"):
+        multi.interpret(tree, lambda a, n: VALUES[a][n])
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
+def test_javascript_multi_free_count_and_summary_html():
+    source = (Path(multi.__file__).with_name("static") / "multi.js").read_text("utf-8")
+    script = """
+const $ = id => ({ dataset: { version: '0.7.0' }, value: 'lm', textContent: '', checked: true, disabled: false, title: '' });
+const fullName = () => 'core_shell_sphere';
+const fmt = (v, n) => Number(v).toPrecision(n || 4).replace(/\\.?0+$/, '');
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fitCurrent = () => true;
+const fitNow = () => ({ engine: 'bumps 1.0', method: 'LM', chisq_reduced: 0.8364, n_points: 270, dof: 262, at_bound: [], cancelled: false });
+const activeFree = () => ['scale', 'radius', 'radius_pd', 'thickness', 'sld_core', 'sld_shell', 'background'];
+const S = {
+  activeId: 'd3',
+  datasets: [{ id: 'd1', label: 'cm50.xml' }, { id: 'd2', label: 'd2o.xml' }, { id: 'd3', label: 'h2o.xml' }],
+  desc: { parameters: [
+    { name: 'scale', kind: 'float' }, { name: 'background', kind: 'float' },
+    { name: 'radius', kind: 'float', polydisperse: true }, { name: 'thickness', kind: 'float' },
+    { name: 'sld_core', kind: 'float' }, { name: 'sld_shell', kind: 'float' },
+  ] },
+};
+const snap = bg => ({
+  params: { scale: 0.01, background: bg, radius: 30, thickness: 12, sld_core: 1, sld_shell: 4 },
+  pd: { radius: { width: 0.08, type: 'lognormal' } },
+  ranges: { scale: { lo: 0, hi: 1 }, background: { lo: 0, hi: 1 }, radius: { lo: 1, hi: 100 },
+            thickness: { lo: 1, hi: 50 }, sld_core: { lo: -1, hi: 7 }, sld_shell: { lo: -1, hi: 7 } },
+});
+const M = {
+  enabled: true,
+  mode: { core_shell_sphere: { scale: 'all', background: 'each', radius: 'all', thickness: 'all', sld_core: 'all', sld_shell: 'all' } },
+  snap: { d1: snap(0.28), d2: snap(0.05), d3: snap(0.51) },
+  expr: { d3: { background: '2 * cm50.background - d2o.background' } },
+  errors: {},
+};
+const F = { result: { raw: { stderr: { radius: 0.1, radius_pd: 0.002, 'cm50.background': 0.003 } } } };
+const multiOn = () => true;
+const multiMembers = () => ['d1', 'd2', 'd3'];
+const aliases = () => ({ d1: 'cm50', d2: 'd2o', d3: 'h2o' });
+const modeOf = n => M.mode.core_shell_sphere[n] || 'all';
+const ensureSnaps = () => {};
+const resolveAll = () => {};
+const multiTotals = () => null;
+let summaryText = () => '', summaryHtml = () => '';
+""" + source[source.index("function multiFreeCount("):source.index("const _fitRequest =")] \
+      + source[source.index("function multiHeaderLines("):source.index("const _paramsDoc =")] + """
+console.log(JSON.stringify({ free: multiFreeCount(), html: summaryHtml() }));
+"""
+    run = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+    out = json.loads(run.stdout)
+    assert out["free"] == 8
+    assert out["html"].count("<table") == 1
+    assert "<pre" not in out["html"]
+    assert "PD 0.08 lognormal ± 0.002" in out["html"]

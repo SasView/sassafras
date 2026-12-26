@@ -57,6 +57,8 @@ You should now have:
 
 The residuals scatter evenly around zero, mostly within ±2.
 
+![Fitted sphere and hard-sphere model with polydispersity](assets/quickstart-fit.png)
+
 ## 6. Keep the result
 
 * **Save** writes the model, values and fit setup to a JSON file that **Load** restores.

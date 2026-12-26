@@ -8,8 +8,9 @@
 | Type a file or folder path and press **Load** | Folders, and files that are still being updated |
 | `sassafras run_1.xml run_2.h5` or `sassafras folder/` | Starting with data |
 
-A folder may hold up to 50 readable files. Files loaded **by path** can be read again with **↻**, for
-example while reduction is still adding statistics. Dropped files cannot.
+A folder may hold up to 50 files with a recognised SAS extension (folders with more than 50 candidate
+files are refused). Files loaded **by path** can be read again with **↻**, for example while reduction
+is still adding statistics. Dropped files cannot.
 
 ## Formats
 
@@ -28,8 +29,10 @@ For plain text, use the columns **Q, I, dI, dQ** in that order. dI and dQ are op
 
 ## What is changed on loading
 
-Points with Q ≤ 0, non-finite values or dI ≤ 0 are dropped, and the rest are sorted by Q. Hover over
-the dataset to see its notes.
+Points with Q ≤ 0, non-finite values or individual dI ≤ 0 are dropped, and the rest are sorted by Q.
+If *every* point has dI ≤ 0, the dI column is dropped instead and the curve is kept without
+uncertainties. Files with fewer than two usable points are skipped. Hover over the dataset to see its
+notes.
 
 | If the file has no… | Then |
 |---|---|
@@ -37,7 +40,8 @@ the dataset to see its notes.
 | dQ or slit size | The model is not smeared. The dataset is labelled *no resolution*. |
 
 Pinhole resolution (dQ) and slit smearing (slit length, with or without a width, as in
-USANS and USAXS) are applied to the model as in SasView. The label under each dataset shows which one is in use.
+USANS and USAXS) are applied to the model as in SasView; a slit width without a slit length cannot be
+smeared and reports an error. The label under each dataset shows which one is in use.
 
 ## Active and ticked datasets
 
@@ -45,7 +49,8 @@ USANS and USAXS) are applied to the model as in SasView. The label under each da
   is the one that χ², Match, Fit and Guess use.
 * The **coloured tick box** shows or hides a dataset. Ticked datasets are drawn for comparison only,
   unless [Multi](multi.md) is on.
-* **Model only** draws the model without data, on the Q grid set above the plot.
+* **Model only** evaluates the model on the Q grid set above the plot, without an active dataset
+  (any datasets left ticked stay drawn for comparison).
 
 ## χ² window
 
@@ -58,8 +63,8 @@ Guess. Leave a box empty for no limit.
 | Plot | Axes | Shows |
 |---|---|---|
 | I(Q) | I against Q, log or linear | General use |
-| Kratky | Q²I against Q | Compact or unfolded shapes |
-| Guinier | ln I against Q² | Whether the low-Q region is linear |
+| Kratky | Q²I against Q (starts linear; log toggles work) | Compact or unfolded shapes |
+| Guinier | ln I against Q² (linear axes, zoomed to low Q) | Whether the low-Q region is linear |
 
 These change the display only. In particular, the Guinier plot does not report an R<sub>g</sub>. Drag
 to zoom, double-click to reset, and hover to read values.

@@ -24,7 +24,7 @@ from 0.1, because it cannot move away from 0 reliably.
 | Levenberg–Marquardt | You are already close. Fast; the default. |
 | Nelder–Mead simplex | Levenberg–Marquardt gets stuck. |
 | Differential evolution | You are unsure of the starting values. Slower; searches the whole range, so set sensible bounds. |
-| DREAM | You want uncertainties from sampling the posterior. Slowest. |
+| DREAM (MCMC) | You want uncertainties from sampling the posterior. Slowest. |
 
 ## Reading the result
 
@@ -32,7 +32,7 @@ Two numbers are shown, both within the χ² window:
 
 * **χ²/N** = Σ((I − model)/dI)² / N. Always live, for comparing settings by eye.
 * **Fit χ²ᵣ** = Σ((I − model)/dI)² / (N − p), where p is the number of fitted parameters. Set by the
-  last fit, and struck through once you change anything.
+  last fit, and struck through (while the ± uncertainties disappear) once you change anything.
 
 Each fitted value shows ±1σ. **⚑** means that it stopped at a bound.
 

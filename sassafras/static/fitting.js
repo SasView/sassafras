@@ -76,6 +76,7 @@ function onControlsBuilt() {
       slot ? slot.replaceWith(lab) : pdHead.append(lab);
     }
   }
+  refreshChanged();     // disable ticks inside inactive controls (e.g. tied radius_effective)
   updateFitButtons();   // the Fit button must reflect this model's remembered ticks
   onRendered();
 }
@@ -120,10 +121,15 @@ function fitInfo() {   // used by Save parameters / Copy
     n_points: r.n_points, dof: r.dof, stderr: r.stderr, at_bound: r.at_bound, cancelled: r.cancelled,
     q_window: r.window };
 }
+function isInactiveParam(name) {
+  const base = name.endsWith('_pd') ? name.slice(0, -3) : name;
+  return !!document.querySelector(`.param[data-name="${CSS.escape(base)}"].inactive`);
+}
+function activeFree() { return [...freeSet()].filter(n => !isInactiveParam(n)); }
 function running() { return F.job && ['starting', 'running'].includes(F.job.state); }
 function updateFitButtons() {
   const ds = activeDataset();
-  const n = freeSet().size;
+  const n = activeFree().length;
   $('fit-run').disabled = running() || !ds || !ds.has_di || n === 0;
   $('fit-run').title = !ds ? 'Select an active dataset' : !ds.has_di ? 'This dataset has no dI'
     : n === 0 ? 'Tick the parameters to vary' : `Fit ${n} parameter${n > 1 ? 's' : ''} to ${ds.label}`;
@@ -137,7 +143,7 @@ function updateFitButtons() {
 /* ----------------------------------------------------------------- run */
 function fitRequest() {
   const free = {};
-  for (const name of freeSet()) {
+  for (const name of activeFree()) {
     if (name.endsWith('_pd')) {
       if (S.pd[name.slice(0, -3)]) free[name] = [0, 1];
     } else if (S.ranges[name]) {

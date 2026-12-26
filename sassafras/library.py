@@ -494,7 +494,7 @@ def fetch(url: str | None = None, sha256: str = RELEASE_SHA256, dest: str | Path
                     while chunk := src.read(1 << 20):
                         f.write(chunk)
     stamp.write_text(f"{RELEASE_TAG} {sha256}\n")
-    log(f"Installed the curve library in {dest} (restart sassafras to use it)")
+    log(f"Installed the curve library in {dest}")
     return dest
 
 
