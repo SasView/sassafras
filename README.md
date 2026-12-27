@@ -116,13 +116,15 @@ concentration series, or SANS + SAXS.
 **Guess** (Model panel) matches the active dataset, inside the χ² window,
 against ~1.3 million simulated curves: [SAS-55M-20k](https://doi.org/10.6084/m9.figshare.21716618)
 (55 form factors × 20,000 curves, Q 0.001–1 Å⁻¹; Yildirim, Doutch and Cole,
-*Digital Discovery* **3**, 694, 2024, MIT) plus 20 particle form factors ×
-`hardsphere` and `hayter_msa`. Models are ranked by their closest curve, on
-shape only, and the best is loaded with starting values from its three closest
-curves, a polydispersity scan and a short LM polish. Click another row to load
-that model instead.
+*Digital Discovery* **3**, 694–704, 2024,
+[doi:10.1039/D3DD00225J](https://doi.org/10.1039/D3DD00225J), MIT) plus 20
+particle form factors × `hardsphere` and `hayter_msa`. Models are ranked by
+their closest curve, on shape only, and the best is loaded with starting
+values from its three closest curves, a polydispersity scan and a short LM
+polish. Click another row to load that model instead.
 
-The library (~290 MB, [Zenodo](https://doi.org/10.5281/zenodo.24080759))
+The derived curve library (~290 MB,
+[doi:10.5281/zenodo.24080759](https://doi.org/10.5281/zenodo.24080759))
 downloads once into a per-user folder (`SASSAFRAS_DATA` moves it); offline,
 use `python -m sassafras.library fetch`.
 
@@ -169,9 +171,18 @@ A check cell compares IQuana's χ²/N with sassafras's.
 
 ## Citing
 
-Please cite [doi:10.5281/zenodo.24041504](https://doi.org/10.5281/zenodo.24041504),
-which always resolves to the latest version (each release has its own DOI
-there), or use GitHub's "Cite this repository".
+Please cite sassafras via
+[doi:10.5281/zenodo.24041504](https://doi.org/10.5281/zenodo.24041504)
+(concept DOI; always resolves to the latest version, and each release has its
+own DOI there), or use GitHub's "Cite this repository".
+
+If you used **Guess**, please also cite the derived curve library
+([doi:10.5281/zenodo.24080759](https://doi.org/10.5281/zenodo.24080759)) and
+the upstream SAS-55M-20k paper
+([doi:10.1039/D3DD00225J](https://doi.org/10.1039/D3DD00225J)) and dataset
+([doi:10.6084/m9.figshare.21716618](https://doi.org/10.6084/m9.figshare.21716618)).
+Full references and BibTeX are on the
+[Cite this software](https://sasview.github.io/sassafras/citing/) page.
 
 ## Contributing and licence
 

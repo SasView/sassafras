@@ -18,6 +18,17 @@ keywords:
   - sasmodels
 references:
   - type: data
+    title: "sassafras curve library v1 (derived from SAS-55M-20k)"
+    authors:
+      - family-names: Hammond
+        given-names: Oliver
+        orcid: "https://orcid.org/0000-0002-5612-9343"
+        affiliation: "European Spallation Source"
+    version: library-v1
+    year: 2026
+    doi: 10.5281/zenodo.24080759
+    license: MIT
+  - type: data
     title: "SAS-55M-20k"
     authors:
       - family-names: Yildirim

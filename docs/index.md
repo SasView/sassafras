@@ -27,6 +27,7 @@ sassafras
 | Keep, share or continue the analysis | [Saving and exporting](export.md) |
 | Command-line options, files and settings | [Command line and files](reference.md) |
 | Fix a problem | [Troubleshooting](troubleshooting.md) |
+| Cite sassafras or the Guess curve library | [Cite this software](citing.md) |
 
 ## What it is not
 
@@ -37,6 +38,8 @@ quick check becomes a real one, [export it](export.md) as an
 
 ## Citing and help
 
-Please cite [doi:10.5281/zenodo.24041504](https://doi.org/10.5281/zenodo.24041504). If you used
-**Guess**, also cite [its curve library](guess.md#the-curve-library). Questions and bugs go to
-[GitHub issues](https://github.com/SasView/sassafras/issues).
+Please cite sassafras ([doi:10.5281/zenodo.24041504](https://doi.org/10.5281/zenodo.24041504)).
+If you used **Guess**, also cite the derived curve library
+([doi:10.5281/zenodo.24080759](https://doi.org/10.5281/zenodo.24080759)) and the SAS-55M-20k paper
+and dataset — see [Cite this software](citing.md) for full references and BibTeX. Questions and
+bugs go to [GitHub issues](https://github.com/SasView/sassafras/issues).

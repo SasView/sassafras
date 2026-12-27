@@ -46,9 +46,20 @@ improved with a short fit (skipped when the dataset has no dI).
 ## The curve library
 
 The library holds [SAS-55M-20k](https://doi.org/10.6084/m9.figshare.21716618) (55 models × 20,000
-curves; MIT licence), plus 20 particle models combined with `hardsphere` and `hayter_msa`. Please cite:
+curves; MIT licence; [doi:10.6084/m9.figshare.21716618](https://doi.org/10.6084/m9.figshare.21716618)),
+plus 20 particle models combined with `hardsphere` and `hayter_msa`. The derived library is archived
+on Zenodo ([doi:10.5281/zenodo.24080759](https://doi.org/10.5281/zenodo.24080759)), is about 290 MB,
+and downloads once in the background. If that did not work, run `python -m sassafras.library fetch`
+and press **Guess** again.
 
-> B. Yildirim, J. Doutch and J. M. Cole, *Digital Discovery* **3**, 694 (2024).
+If you use **Guess**, please cite both the derived sassafras curve library and the upstream
+SAS-55M-20k paper and dataset:
 
-It is about 290 MB, comes from [Zenodo](https://doi.org/10.5281/zenodo.24080759), and downloads once in
-the background. If that did not work, run `python -m sassafras.library fetch` and press **Guess** again.
+> O. Hammond, *sassafras curve library v1 (derived from SAS-55M-20k)*, Zenodo (2026),
+> [doi:10.5281/zenodo.24080759](https://doi.org/10.5281/zenodo.24080759).
+>
+> B. Yildirim, J. Doutch and J. M. Cole, *Digital Discovery* **3**, 694–704 (2024),
+> [doi:10.1039/D3DD00225J](https://doi.org/10.1039/D3DD00225J); dataset
+> [doi:10.6084/m9.figshare.21716618](https://doi.org/10.6084/m9.figshare.21716618).
+
+See [Cite this software](citing.md#curve-library-guess) for full references and BibTeX.
